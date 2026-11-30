@@ -1,5 +1,5 @@
 # Sync Info
 
 - **Source:** `vendor/mattapocock/skills/engineering/to-tickets`
-- **Git SHA:** `d65391149dbb5fe76478e76fa8d5122b2aa5a70e`
-- **Synced:** 2026-11-25
+- **Git SHA:** `adadb05629fd2a12717e1db6b4aa698116b6c3c9`
+- **Synced:** 2026-11-30

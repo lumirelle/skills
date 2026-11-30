@@ -70,10 +70,10 @@ You don't need to do anything about them unless being asked.
 │   └── skills -> ../skills     # Claude Code discovers the repo's own skills here
 │
 ├── .claude-plugin/
-│   └── marketplace.json        # Install grouping: the `private` plugin lists machine-only skills; everything else installs per project
+│   └── marketplace.json        # Install grouping: the `Global Available` plugin lists skills worth installing globally; everything else installs per project
 │
 └── skills/                     # Output directory
-    └── {category}/             # agent | doc | design | dev | starup | external-tool
+    └── {category}/             # building | maintaining | shaping | starting | toolchain
         └── {output-name}/
             ├── SKILL.md        # Entry point / reference index
             ├── GENERATION.md   # Tracking metadata (generated skills)

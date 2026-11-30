@@ -44,53 +44,35 @@ Generated from official documentation and fine-tuned by Lumirelle.
 
 Synced from external repositories that maintain their own skills. See [`meta.ts`](meta.ts) for which upstream skills map to which directory.
 
-#### [vercel-labs/skills](https://github.com/vercel-labs/skills)
-
-| Skill                                      | Description                                                |
-| ------------------------------------------ | ---------------------------------------------------------- |
-| [find-skills](skills/starting/find-skills) | Discover and install skills from the open skills ecosystem |
-
-#### [anthropics/skills](https://github.com/anthropics/skills)
-
-| Skill                                               | Description                                                                                       |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [theme-factory](skills/shaping/theme-factory)       | Apply one of 10 preset themes (or generate a new one) to slides, docs, and HTML artifacts         |
-| [canvas-design](skills/shaping/canvas-design)       | Create posters and static visual art as .png/.pdf from a design philosophy                        |
-| [frontend-design](skills/shaping/frontend-design)   | Aesthetic direction, typography, and avoiding templated-looking UI                                |
-| [mcp-builder](skills/building/mcp-builder)          | Build high-quality MCP servers that expose external APIs as tools (Python FastMCP or Node/TS SDK) |
-| [skill-creator](skills/buidling/skill-creator)      | Create, edit, and improve skills; run evals and optimize descriptions for triggering              |
-| [doc-coauthoring](skills/reporting/doc-coauthoring) | Structured context gathering → refinement → reader testing workflow for docs and proposals        |
-| [internal-comms](skills/reporting/internal-comms)   | Formats for status reports, leadership updates, newsletters, and incident reports                 |
-
 #### [mattpocock/skills](https://github.com/mattpocock/skills)
 
-| Skill                                                                                                                           | Description                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [ask-matt](skills/starting/ask-matt)                                                                                            | Router: asks which skill or flow fits the current situation                                            |
-| [setup-matt-pocock-skills](skills/starting/setup-matt-pocock-skills)                                                            | One-time repo setup: issue tracker, triage labels, domain doc layout                                   |
-| [wayfinder](skills/shaping/wayfinder)                                                                                           | Plan work too large for one session as decision tickets on the issue tracker                           |
-| [prototype](skills/shaping/prototype)                                                                                           | Throwaway prototypes that answer a design question                                                     |
-| [research](skills/shaping/research)                                                                                             | Investigate a question against primary sources, captured as a Markdown file                            |
-| [grilling](skills/reference/grilling) / [grill-me](skills/shaping/grill-me) / [grill-with-docs](skills/shaping/grill-with-docs) | Relentless interview to stress-test a plan, optionally emitting ADRs and a glossary                    |
-| [to-questionnaire](skills/doc/to-questionnaire)                                                                                 | Turn a decision you can't answer into a questionnaire for someone else                                 |
-| [teach](skills/shaping/teach)                                                                                                   | Teach a new skill or concept within the workspace                                                      |
-| [wait-what](skills/shaping/wait-what)                                                                                           | Re-pitch the last message in Simplified Technical English                                              |
-| [to-spec](skills/buidling/to-spec) / [to-tickets](skills/buidling/to-tickets)                                                   | Turn the conversation into a spec, then into tracer-bullet tickets with blocking edges                 |
-| [implement](skills/buidling/implement)                                                                                          | Implement work described by a spec or tickets                                                          |
-| [implement-spec](skills/buidling/implement-spec)                                                                                | Implement a whole spec in one run: tickets as a task graph, parallel subagents, one integration branch |
-| [code-review](skills/buidling/code-review)                                                                                      | Two-axis review of a diff (standards and spec) via parallel sub-agents                                 |
-| [wizard](skills/building/wizard)                                                                                                | Generate an interactive bash wizard for steps only a human can do                                      |
-| [writing-for-agents](skills/building/writing-for-agents)                                                                        | Principles for writing skills and `AGENTS.md` / `CLAUDE.md`                                            |
-| [retro](skills/maintaining/retro)                                                                                               | Retrospective on a session: suggest changes to the agent's environment, not the code                   |
-| [improve-codebase-architecture](skills/maintaining/improve-codebase-architecture)                                               | Scan for deepening opportunities, report as HTML, then grill the chosen one                            |
-| [diagnosing-bugs](skills/maintaining/diagnosing-bugs)                                                                           | Diagnosis loop for hard bugs and performance regressions                                               |
-| [triage](skills/maintaining/triage)                                                                                             | Move issues/PRs through triage roles and write agent-ready briefs                                      |
-| [migrate-to-shoehorn](skills/maintaining/migrate-to-shoehorn)                                                                   | Migrate test files from `as` assertions to `@total-typescript/shoehorn`                                |
-| [handoff](skills/maintaining/handoff)                                                                                           | Compact the current conversation into a handoff document for the next agent                            |
-| [pr](skills/restraining/pr)                                                                                                     | Shape a PR body: smallest visual, before/after evidence, merge-danger call                             |
-| [domain-modeling](skills/reference/domain-modeling)                                                                             | Sharpen the domain model: terminology, `GLOSSARY.md`, ADRs                                             |
-| [codebase-design](skills/reference/codebase-design)                                                                             | Deep-module vocabulary: interfaces, seams, testability                                                 |
-| [tdd](skills/reference/tdd)                                                                                                     | Red → green loop, what makes a test worth keeping, anti-patterns                                       |
+| Skill                                                                                                                         | Description                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [ask-matt](skills/starting/ask-matt)                                                                                          | Router over this collection's skills: asks which skill or flow fits the current situation              |
+| [setup-matt-pocock-skills](skills/starting/setup-matt-pocock-skills)                                                          | One-time repo setup: issue tracker, triage labels, domain doc layout                                   |
+| [writing-for-agents](skills/starting/writing-for-agents)                                                                      | Principles for writing skills and `AGENTS.md` / `CLAUDE.md`                                            |
+| [wayfinder](skills/shaping/wayfinder)                                                                                         | Plan work too large for one session as decision tickets on the issue tracker                           |
+| [prototype](skills/shaping/prototype)                                                                                         | Throwaway prototypes that answer a design question                                                     |
+| [research](skills/shaping/research)                                                                                           | Investigate a question against primary sources, captured as a Markdown file                            |
+| [grilling](skills/shaping/grilling) / [grill-me](skills/shaping/grill-me) / [grill-with-docs](skills/shaping/grill-with-docs) | Relentless interview to stress-test a plan, optionally emitting ADRs and a glossary                    |
+| [domain-modeling](skills/shaping/domain-modeling)                                                                             | Sharpen the domain model: terminology, `GLOSSARY.md`, ADRs                                             |
+| [tdd](skills/shaping/tdd)                                                                                                     | Red → green loop, what makes a test worth keeping, anti-patterns                                       |
+| [to-questionnaire](skills/shaping/to-questionnaire)                                                                           | Turn a decision you can't answer into a questionnaire for someone else                                 |
+| [teach](skills/shaping/teach)                                                                                                 | Teach a new skill or concept within the workspace                                                      |
+| [wait-what](skills/shaping/wait-what)                                                                                         | Re-pitch the last message in Simplified Technical English                                              |
+| [handoff](skills/shaping/handoff)                                                                                             | Compact the current conversation into a handoff document for the next agent                            |
+| [to-spec](skills/building/to-spec) / [to-tickets](skills/building/to-tickets)                                                 | Turn the conversation into a spec, then into tracer-bullet tickets with blocking edges                 |
+| [implement](skills/building/implement)                                                                                        | Implement work described by a spec or tickets                                                          |
+| [implement-spec](skills/building/implement-spec)                                                                              | Implement a whole spec in one run: tickets as a task graph, parallel subagents, one integration branch |
+| [code-review](skills/building/code-review)                                                                                    | Two-axis review of a diff (standards and spec) via parallel sub-agents                                 |
+| [wizard](skills/building/wizard)                                                                                              | Generate an interactive bash wizard for steps only a human can do                                      |
+| [pr](skills/building/pr)                                                                                                      | Shape a PR body: smallest visual, before/after evidence, merge-danger call                             |
+| [migrate-to-shoehorn](skills/building/migrate-to-shoehorn)                                                                    | Migrate test files from `as` assertions to `@total-typescript/shoehorn`                                |
+| [retro](skills/maintaining/retro)                                                                                             | Retrospective on a session: suggest changes to the agent's environment, not the code                   |
+| [improve-codebase-architecture](skills/maintaining/improve-codebase-architecture)                                             | Scan for deepening opportunities, report as HTML, then grill the chosen one                            |
+| [diagnosing-bugs](skills/maintaining/diagnosing-bugs)                                                                         | Diagnosis loop for hard bugs and performance regressions                                               |
+| [triage](skills/maintaining/triage)                                                                                           | Move issues/PRs through triage roles and write agent-ready briefs                                      |
+| [codebase-design](skills/maintaining/codebase-design)                                                                         | Deep-module vocabulary: interfaces, seams, testability                                                 |
 
 #### [cursor/plugins](https://github.com/cursor/plugins)
 
@@ -120,7 +102,7 @@ Synced from external repositories that maintain their own skills. See [`meta.ts`
 
 ### The Project Source Layout?
 
-`skills/` is this repo's own source layout (`starting/`, `shaping/`, `building/`, `maintaining/`, `restraining/`, `reference/`, `toolchain/`), which is not what the installer shows: the skills which are meant to be installed globally are declared in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) and listed as **Global**, while skills for both global & local are listed as **Glocal (Global and Local)**, every other skill falls to **Other** (`General` under `--list`) and are expected to be installed per project.
+`skills/` is this repo's own source layout (`starting/`, `shaping/`, `building/`, `maintaining/`, `toolchain/`), which is not what the installer shows: the skills that make sense to install globally are declared in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) and listed as **Global Available**, every other skill falls to **Other** (`General` under `--list`) and is expected to be installed per project. A skill that is only meant to be invoked explicitly also carries `disable-model-invocation: true`, so the agent does not pull it in on its own.
 
 ### What Makes This Collection Different?
 

@@ -7,6 +7,7 @@ description: >-
   dependencies or tool versions, or names a mode (patch, minor, major; bare
   means default). Not for a single dependency, a first-time install, or project
   setup.
+disable-model-invocation: true
 ---
 
 # justbump

@@ -4,12 +4,6 @@
 [submodule "vendor/mattapocock"]
 	path = vendor/mattapocock
 	url = https://github.com/mattpocock/skills.git
-[submodule "vendor/find-skills"]
-	path = vendor/find-skills
-	url = https://github.com/vercel-labs/skills
-[submodule "vendor/anthropics"]
-	path = vendor/anthropics
-	url = https://github.com/anthropics/skills
 [submodule "vendor/cursor-plugins"]
 	path = vendor/cursor-plugins
 	url = https://github.com/cursor/plugins

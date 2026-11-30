@@ -66,6 +66,9 @@ steps {
     // Formatting runs last: ESLint's fixes are the ones that can leave a file unformatted, and no
     // rule of this repository's config reports what Oxfmt would only reformat.
     depends = List("eslint")
+    // A full-repo run passes every matching path in `{{files}}`, which overflows the Windows
+    // command-line limit. Batched, hk splits the list and shrinks any batch that is still too long.
+    batch = true
   }
 
   // Configurations

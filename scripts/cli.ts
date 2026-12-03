@@ -8,7 +8,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname, join, matchesGlob, relative, sep } from 'node:path'
+import { dirname, extname, join, matchesGlob, relative, sep } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import * as p from '@clack/prompts'
@@ -16,6 +16,37 @@ import { manual, submodules, vendors } from '../meta.ts'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, '..')
+
+// Submodules are checked out with the host's `core.autocrlf`, and `cpSync` copies raw
+// bytes, so their CRLF endings land in this repo even though `.gitattributes` says LF.
+// Normalize text files after copying so the worktree matches the attribute.
+const TEXT_EXTENSIONS = new Set([
+  '.cjs',
+  '.css',
+  '.html',
+  '.js',
+  '.json',
+  '.jsonc',
+  '.md',
+  '.mdx',
+  '.mjs',
+  '.py',
+  '.sh',
+  '.toml',
+  '.ts',
+  '.tsx',
+  '.txt',
+  '.yaml',
+  '.yml',
+])
+
+function normalizeEol(filePath: string): void {
+  if (!TEXT_EXTENSIONS.has(extname(filePath).toLowerCase())) return
+
+  const content = readFileSync(filePath, 'utf-8')
+  const normalized = content.replaceAll('\r\n', '\n')
+  if (normalized !== content) writeFileSync(filePath, normalized)
+}
 
 function exec(cmd: string, cwd = root): string {
   return execSync(cmd, { cwd, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] }).trim()
@@ -269,6 +300,7 @@ async function syncSubmodules() {
           }
 
           cpSync(fullPath, destPath)
+          normalizeEol(destPath)
         }
       }
 
@@ -281,7 +313,9 @@ async function syncSubmodules() {
       for (const licenseName of licenseNames) {
         const licensePath = join(vendorPath, licenseName)
         if (existsSync(licensePath)) {
-          cpSync(licensePath, join(outputPath, 'LICENSE.md'))
+          const licenseDest = join(outputPath, 'LICENSE.md')
+          cpSync(licensePath, licenseDest)
+          normalizeEol(licenseDest)
           break
         }
       }

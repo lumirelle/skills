@@ -1,5 +1,5 @@
 # Sync Info
 
 - **Source:** `vendor/mattapocock/skills/engineering/diagnosing-bugs`
-- **Git SHA:** `adadb05629fd2a12717e1db6b4aa698116b6c3c9`
-- **Synced:** 2026-11-30
+- **Git SHA:** `fe3b143d813e0d9f0b22531e4e4c5f239745d643`
+- **Synced:** 2026-12-03

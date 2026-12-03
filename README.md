@@ -82,9 +82,9 @@ Synced from external repositories that maintain their own skills. See [`meta.ts`
 
 #### [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)
 
-| Skill                                                         | Description                                         |
-| ------------------------------------------------------------- | --------------------------------------------------- |
-| [web-design-guidelines](skills/shaping/web-design-guidelines) | Review UI code against the Web Interface Guidelines |
+| Skill                                                             | Description                                         |
+| ----------------------------------------------------------------- | --------------------------------------------------- |
+| [web-design-guidelines](skills/maintaining/web-design-guidelines) | Review UI code against the Web Interface Guidelines |
 
 #### [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser)
 

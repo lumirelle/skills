@@ -63,7 +63,7 @@ export const vendors: Record<string, VendorSkillMeta> = {
     source: 'https://github.com/vercel-labs/agent-skills',
     skills: {
       // -- MODEL INVOCATION --
-      'web-design-guidelines': 'shaping/web-design-guidelines',
+      'web-design-guidelines': 'maintaining/web-design-guidelines',
     },
   },
   'agent-browser': {

@@ -275,6 +275,28 @@ When generating skills (Type 1 only):
 5. **Include code** - Always provide working code examples
 6. **Explain why** - Not just how to use, but when and why
 
+## Commit Conventions
+
+Skills are this project's source code. Classify a commit by the change it makes to the
+skill catalog, not by which files it touches:
+
+| Change                                                                  | Type            |
+| ----------------------------------------------------------------------- | --------------- |
+| Add a skill, or sync a vendor skill whose content changed               | `feat`          |
+| Delete a skill                                                          | breaking change |
+| Move or rename a skill without changing what it does or how it installs | `refactor`      |
+| Anything not related to skills (tooling, docs, configuration)           | `chore`         |
+
+Two consequences worth stating:
+
+- A vendor sync that only bumps the SHA in `SYNC.md` is `chore`; if the skill's content
+  changed, it is `feat`.
+- Moving a skill between categories is `refactor` even though `meta.ts` and `README.md`
+  change, because the installed skill and its behavior stay the same.
+
+Mark a deletion as a breaking change with `!` in the subject (for example
+`feat!: remove <skill>`) and a `BREAKING CHANGE:` footer naming what integrators must drop.
+
 ## Supported Projects
 
 See `meta.ts` for the canonical list of projects and their repository URLs.

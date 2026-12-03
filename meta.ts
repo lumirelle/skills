@@ -3,6 +3,7 @@ export interface VendorSkillMeta {
   source: string
   skillsPath?: string // Optional custom path to skills directory (default: 'skills')
   licensePath?: string // Optional license file relative to the repo root (default: the first LICENSE* found at the root)
+  include?: string[] // Optional glob whitelist of files to copy, relative to the skill directory (default: copy everything)
   skills: Record<string, string> // sourceSkillName -> outputSkillName
 }
 
@@ -64,6 +65,14 @@ export const vendors: Record<string, VendorSkillMeta> = {
     skills: {
       // -- MODEL INVOCATION --
       'web-design-guidelines': 'maintaining/web-design-guidelines',
+    },
+  },
+  'modern-web-guidance': {
+    source: 'https://github.com/GoogleChrome/modern-web-guidance',
+    include: ['SKILL.md'],
+    skills: {
+      // -- MODEL INVOCATION --
+      'modern-web-guidance': 'building/modern-web-guidance',
     },
   },
   'agent-browser': {

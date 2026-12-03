@@ -86,6 +86,14 @@ Synced from external repositories that maintain their own skills. See [`meta.ts`
 | ----------------------------------------------------------------- | --------------------------------------------------- |
 | [web-design-guidelines](skills/maintaining/web-design-guidelines) | Review UI code against the Web Interface Guidelines |
 
+#### [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance)
+
+> Only `SKILL.md` is vendored. The guide corpus ships with the `modern-web-guidance` CLI and is fetched at runtime.
+
+| Skill                                                      | Description                                                                                           |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [modern-web-guidance](skills/building/modern-web-guidance) | Search modern web platform guidance on demand: current APIs, browser support, and fallback strategies |
+
 #### [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser)
 
 | Skill                                           | Description                                                                                                                               |

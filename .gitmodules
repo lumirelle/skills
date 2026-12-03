@@ -13,3 +13,6 @@
 [submodule "vendor/agent-desktop"]
 	path = vendor/agent-desktop
 	url = https://github.com/vercel-labs/agent-desktop
+[submodule "vendor/modern-web-guidance"]
+	path = vendor/modern-web-guidance
+	url = https://github.com/GoogleChrome/modern-web-guidance

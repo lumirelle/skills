@@ -8,7 +8,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, matchesGlob, relative, sep } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import * as p from '@clack/prompts'
@@ -85,6 +85,7 @@ interface VendorConfig {
   source: string
   skillsPath?: string // Optional custom path to skills directory (default: 'skills')
   licensePath?: string // Optional license file relative to the repo root (default: the first LICENSE* found at the root)
+  include?: string[] // Optional glob whitelist of files to copy, relative to the skill directory
   skills: Record<string, string> // sourceSkillName -> outputSkillName
 }
 
@@ -243,12 +244,22 @@ async function syncSubmodules() {
       }
       mkdirSync(outputPath, { recursive: true })
 
-      // Copy all files from source skill to output
+      // Copy all files from source skill to output. `include` is a whitelist: a defined
+      // list copies only matching files; the default leaves it undefined and copies all.
+      const include = vendorConfig.include
       const files = readdirSync(sourceSkillPath, { recursive: true, withFileTypes: true })
       for (const file of files) {
         if (file.isFile()) {
           const fullPath = join(file.parentPath, file.name)
-          const relativePath = fullPath.replace(sourceSkillPath, '')
+          const relativePath = relative(sourceSkillPath, fullPath).split(sep).join('/')
+
+          if (
+            include !== undefined
+            && !include.some(pattern => matchesGlob(relativePath, pattern))
+          ) {
+            continue
+          }
+
           const destPath = join(outputPath, relativePath)
 
           // Ensure destination directory exists

@@ -287,12 +287,15 @@ that form cannot drift, but a legacy `package://` pin still copies the release v
 
 ```
 amends "package://github.com/jdx/hk/releases/download/v2.4.0/hk@2.4.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.4.0/hk@2.4.0#/Builtins.pkl"
 ```
 
 Bump `hk` and the first copy moves while the second keeps validating against 2.4.0 — and
-`hk validate` still passes, because the old release is still downloadable. The sweep has
-to update the URL, or migrate it to `hk:/Config.pkl` when the project is on hk 2.15.0 or
-later.
+`hk validate` still passes, because the old release is still downloadable. For `hk` the
+sweep is a migration, not a version edit: when the bumped `hk` is 2.15.0 or later, replace
+each confirmed `package://…/hk@…` import with its `hk:/` module (`hk:/Config.pkl` for the
+`amends`, `hk:/Builtins.pkl` for the builtins import); only a project still below 2.15.0
+keeps the `package://` form and bumps the version inside it.
 
 ### Where hard-coded versions live
 

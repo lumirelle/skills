@@ -174,6 +174,11 @@ reported as changing, search the repo for its **old** version:
   tool: a version in Markdown is as likely to be a historical record, or an
   illustration, as a live pin.
 
+**`hk` is a migration, not a version edit.** When the bumped `hk` is 2.15.0 or later,
+replace a confirmed `package://…/hk@…` import with its `hk:/` module — `hk:/Config.pkl`
+for the `amends`, `hk:/Builtins.pkl` for the builtins import. Only a project still below
+2.15.0 keeps the `package://` form and bumps the version inside the URL.
+
 **The main flow will not catch this**, which is why it is a rule rather than something
 the user will notice: a stale versioned schema URL still resolves, so validation passes
 while the config quietly points at the previous release. See

@@ -148,27 +148,23 @@ nothing to chain and nothing to expand.
 Sweep per manager, right after its bump, so a found reference lands in that manager's
 commit instead of floating loose.
 
-A manager does not own every copy of a version, for example, `hk` is pinned in `mise.toml` **and**
-in `hk.pkl`, as a versioned schema URL that another tool reads:
-
-```
-amends "package://github.com/jdx/hk/releases/download/v2.4.0/hk@2.4.0#/Config.pkl"
-```
-
-And some deploy configuration may hard-code the runtime version, like `netlify.toml`:
+A manager does not own every copy of a version. For example, `mise.toml` may pin `node`,
+while `netlify.toml` hard-codes the version used at build time:
 
 ```toml
 [build.environment]
 NODE_VERSION = "26.12.0"
 ```
 
-The bump updates the first copy and never sees the second. So for every item `check`
+The bump updates the first copy and never sees the second. A versioned schema or import
+URL is another copy: `hk` 2.15.0 and later use the versionless `hk:/Config.pkl`, but a
+legacy `package://` pin still carries the release version. So for every item `check`
 reported as changing, search the repo for its **old** version:
 
 - Exclude `.git`, `node_modules`, Git submodule, and build output — and
   **every lockfile**. The manager already rewrote its own; a hit in one is a different
   package, or a `refresh` that did not happen.
-- Search the decorated forms too: `2.4.0`, `v2.4.0`, `hk@2.4.0`.
+- Search the decorated forms too: `26.12.0`, `v26.12.0`, `node@26.12.0`.
 - A hit is **confirmed** only when the tool's name appears on the same line or in the
   enclosing URL/path **as a whole token**, and the file is one the toolchain consumes —
   a config, CI, container, or build file. Everything else is a **candidate**: report
@@ -179,8 +175,8 @@ reported as changing, search the repo for its **old** version:
   illustration, as a live pin.
 
 **The main flow will not catch this**, which is why it is a rule rather than something
-the user will notice: a stale schema URL still resolves, so validation passes while the
-config quietly points at the previous release. See
+the user will notice: a stale versioned schema URL still resolves, so validation passes
+while the config quietly points at the previous release. See
 [references/managers.md](references/managers.md#stale-references) for where
 hard-coded versions typically live.
 

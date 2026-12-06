@@ -269,33 +269,36 @@ report it, and stop rather than guessing.
 
 ## Stale references
 
-A manager owns its own files; it does not own every copy of a version. For example, `hk` is pinned
-in `mise.toml` / `mise.lock` **and** as a schema URL in `hk.pkl`:
-
-```
-amends "package://github.com/jdx/hk/releases/download/v2.4.0/hk@2.4.0#/Config.pkl"
-```
-
-Bump `hk` and the first copy moves while the second keeps validating against 2.4.0 —
-and `hk validate` still passes, because the old release is still downloadable. The
-main flow cannot see this drift, so the sweep in step 3 has to.
-
-Another example is some deploy configuration may hard-code the runtime version, like `netlify.toml`:
+A manager owns its own files; it does not own every copy of a version. For example, some
+deploy configuration may hard-code the runtime version, like `netlify.toml`:
 
 ```toml
 [build.environment]
 NODE_VERSION = "26.12.0"
 ```
 
-Bump `node` (dev engine) does not change build time `node` version. Runtime version mismatch between
-dev-time & build-time may cause strange problem, the main flow cannot see this drift, so the sweep in
-step 3 has to.
+Bump `node` (dev engine) does not change build-time `node`. A runtime version mismatch
+between dev-time and build-time may cause strange problems; the main flow cannot see this
+drift, so the sweep in step 3 has to.
+
+The same applies when a tool's own schema or import URL is versioned. `hk` is pinned in
+`mise.toml` / `mise.lock`; 2.15.0 and later accept the versionless `hk:/Config.pkl`, so
+that form cannot drift, but a legacy `package://` pin still copies the release version:
+
+```
+amends "package://github.com/jdx/hk/releases/download/v2.4.0/hk@2.4.0#/Config.pkl"
+```
+
+Bump `hk` and the first copy moves while the second keeps validating against 2.4.0 — and
+`hk validate` still passes, because the old release is still downloadable. The sweep has
+to update the URL, or migrate it to `hk:/Config.pkl` when the project is on hk 2.15.0 or
+later.
 
 ### Where hard-coded versions live
 
 | Place | Example |
 |---|---|
-| A tool's own schema or import URL | `package://…/v2.4.0/hk@2.4.0#/Config.pkl` in `hk.pkl` |
+| A versioned schema or package import | `package://…/v2.0.0/tool@2.0.0#/Config.pkl` in a Pkl config |
 | CI tool setup | `node-version: 20` in a workflow, `uses: jdx/mise-action@…` |
 | Container images | `FROM node:20.11.0` in a Dockerfile |
 | Pre-commit hooks | `rev: v1.2.3` in `.pre-commit-config.yaml` |
@@ -308,21 +311,20 @@ dependency can be hard-coded in a doc too.
 
 ### The search
 
-For each changed item, search its old version, decorated:
+For each changed item, search its old version, decorated. For the `node` example above:
 
 ```bash
-grep -rn -e '2\.4\.0' -e 'v2\.4\.0' -e 'hk@2\.4\.0' \
+grep -rn -e '26\.12\.0' -e 'v26\.12\.0' -e 'node@26\.12\.0' \
   --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=vendor \
   --exclude-dir=sources --exclude-dir=dist --exclude-dir=coverage .
 ```
 
-**The exclusions are load-bearing.** `nub.lock` legitimately contains
-`eslint-config-flat-gitignore@2.4.0` and `jsonc-eslint-parser: ^2.4.0` — unrelated
-packages that share a version string with an `hk` release. Every lockfile is excluded
-for that reason, and the manager has already rewritten its own.
+**The exclusions are load-bearing.** A lockfile can legitimately contain the same version
+string for an unrelated package, and the manager has already rewritten its own. Every
+lockfile is excluded for that reason.
 
 **Confirmed vs candidate.** A hit is confirmed when the tool's name appears on the same
-line or in the enclosing URL/path (`hk@2.4.0`, `github.com/jdx/hk/releases/…`), **as a
+line or in the enclosing URL/path (`node@26.12.0`, `nodejs.org/dist/v26.12.0/`), **as a
 whole token**, **and** the file is one the toolchain consumes — a `*.pkl` / `*.toml` /
 `*.yaml` / `*.json` config, a CI workflow, a Dockerfile, a Makefile. Everything else is
 a candidate: report it, never edit it.

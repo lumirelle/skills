@@ -46,7 +46,6 @@ export const vendors: Record<string, VendorSkillMeta> = {
       'engineering/code-review': 'building/code-review',
       'engineering/wizard': 'building/wizard',
       'engineering/pr': 'building/pr',
-      'misc/migrate-to-shoehorn': 'building/migrate-to-shoehorn',
       'engineering/diagnosing-bugs': 'maintaining/diagnosing-bugs',
       'engineering/codebase-design': 'maintaining/codebase-design',
     },

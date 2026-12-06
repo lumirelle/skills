@@ -27,13 +27,11 @@ This collection aims to be a one-stop collection for agentic coding workflows. I
 
 Manually maintained by Lumirelle with his preferred tools, setup conventions, and best practices.
 
-| Skill                                   | Description                                                                                                                                  |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| [justbump](skills/maintaining/justbump) | Bump every pinned version in one mechanical pass — toolchain tools and dependencies — then report per manager and hand back for confirmation |
-| [mise](skills/toolchain/mise)           | Onboard into a mise project: detect it, install its tools, find and run its tasks, and prefer `--help` over docs for anything else           |
-| [simplify](skills/building/simplify)    | Simplify the current changes with an ablation study — one baseline per PR target, keep only what is proven needed                            |
-
-`simplify` is adapted from [antfu/skills](https://github.com/antfu/skills)' `antfu-simplify` under MIT. See its [`CREDITS.md`](skills/building/simplify/CREDITS.md) and [`LICENSE.md`](skills/building/simplify/LICENSE.md).
+| Skill                                   | Description                                                                                                                                                                                                                                                                                                                       |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [justbump](skills/maintaining/justbump) | Bump every pinned version in one mechanical pass — toolchain tools and dependencies — then report per manager and hand back for confirmation                                                                                                                                                                                      |
+| [mise](skills/toolchain/mise)           | Onboard into a mise project: detect it, install its tools, find and run its tasks, and prefer `--help` over docs for anything else                                                                                                                                                                                                |
+| [simplify](skills/building/simplify)    | Simplify the current changes with an ablation study — one baseline per PR target, keep only what is proven needed. Adapted from [antfu/skills](https://github.com/antfu/skills)' `antfu-simplify` under MIT; see its [`CREDITS.md`](skills/building/simplify/CREDITS.md) and [`LICENSE.md`](skills/building/simplify/LICENSE.md). |
 
 ### Skills Generated from Official Documentation
 

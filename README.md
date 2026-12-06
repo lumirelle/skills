@@ -75,12 +75,6 @@ Synced from external repositories that maintain their own skills. See [`meta.ts`
 | [triage](skills/maintaining/triage)                                                                                           | Move issues/PRs through triage roles and write agent-ready briefs                                      |
 | [codebase-design](skills/maintaining/codebase-design)                                                                         | Deep-module vocabulary: interfaces, seams, testability                                                 |
 
-#### [cursor/plugins](https://github.com/cursor/plugins)
-
-| Skill                           | Description                                                                                       |
-| ------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [unslop](skills/shaping/unslop) | Edit AI tells out of prose with a numbered pattern list: vocabulary, punctuation, hedging, jargon |
-
 #### [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)
 
 | Skill                                                             | Description                                         |

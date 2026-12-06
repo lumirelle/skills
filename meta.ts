@@ -51,15 +51,6 @@ export const vendors: Record<string, VendorSkillMeta> = {
       'engineering/codebase-design': 'maintaining/codebase-design',
     },
   },
-  'cursor-plugins': {
-    source: 'https://github.com/cursor/plugins',
-    skillsPath: 'pstack/skills',
-    licensePath: 'pstack/LICENSE',
-    skills: {
-      // -- DISABLE MODEL INVOCATION --
-      unslop: 'shaping/unslop',
-    },
-  },
   'web-design-guidelines': {
     source: 'https://github.com/vercel-labs/agent-skills',
     skills: {

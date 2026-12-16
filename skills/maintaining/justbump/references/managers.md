@@ -88,12 +88,11 @@ and ask, never a guess.
 
 ### Probing before a first mutating use
 
-Two things are unprobed by construction: a manager the user supplied at the generation
-gate, and any command a later tool release has moved out from under the matrix. **Try
-either with the probe below before its first mutating use.** If the probe disagrees,
-believe the probe and report the correction; if it cannot answer, stop and ask.
+For custom or outdated commands, verify syntax before first mutation. Apply
+Step 1's command review to probes too. Use the manager's own help entry point;
+never append flags to an arbitrary command string. If unsure, stop and ask.
 
-**The probe is `<command> --help`** — version-exact and offline, where a web search can
+**The probe is `<manager> <subcommand> --help`** — version-exact, where a web search can
 return a different release. `mix` is the exception: mix tasks parse their own arguments
 and reject `--help` as an unknown option.
 
@@ -243,9 +242,8 @@ run-time judgment call.
 - Always pass `--no-node-version --no-github-actions`. Both are already the default,
   but pass them explicitly so taze stays inside `package.json` and never fights
   `mise` over the `node` pin.
-- If taze is not declared, or the declared binary will not run, use the native lane
-  from the table above and report both the fallback and the mode degradation it
-  causes.
+- If taze is undeclared, plan the native lane. If a declared binary fails,
+  follow Step 3's approval rules for retries and fallbacks.
 
 ### `check` commands are read-only
 
@@ -254,11 +252,11 @@ verified read-only: `mise outdated --json` and `nub outdated --json` exit withou
 touching a tracked file. Do not substitute taze for a `check` command — see the taze
 traps above.
 
-**Read the output, not the exit code.** Check commands disagree about what "outdated
+**Check both output and exit status.** Check commands disagree about what "outdated
 found" means to a shell: `nub outdated --json` exits **1** when updates exist while
-`mise outdated --json` exits **0**, and classic `yarn outdated` exits **1** as well. A
-non-zero `check` is not a step-3 failure to fix — parse the output, and treat an empty
-result as nothing to bump.
+`mise outdated --json` exits **0**, and classic `yarn outdated` exits **1** as well.
+An error, truncated output or unexpected status is a failed check, even if
+some update rows were printed.
 
 **One exception to "always use the manager's own check".** Where a Node manager has no
 native check — yarn berry, verified above — the check is
@@ -409,9 +407,8 @@ bump, so degrade and report.
 ### Non-Node managers
 
 Probed against installed tools on 2026-10-06; `composer` and `mix` re-probed on 2026-10-16
-(Composer 2.10.3 on PHP 8.4.26, Mix 1.20.4 on OTP 29). Every cell below has been run. A
-tool that has since moved a flag is repaired like any other stale claim: probe it, believe
-the tool, report the correction.
+(Composer 2.10.3 on PHP 8.4.26, Mix 1.20.4 on OTP 29). For changed flags,
+follow Step 3's correction rules.
 
 **The `bump` key set follows from these columns.** Unless a row says otherwise it is
 `default` plus at most one wider key, and a `—` in the wider column means `default`

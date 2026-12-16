@@ -77,20 +77,20 @@ the priority order that picks between managers sharing one signal, is
 
 1. **Config.** If `.justbump/managers.json` doesn't exist, justbump detects your managers,
    writes it, and shows you what it found before doing anything.
-2. **Plan.** It checks each manager and shows a table of what it will run. You can
-   proceed, narrow the scope, or cancel.
-3. **Bump.** Each manager's own update command runs, then its refresh. Failures are fixed
-   inline and disclosed in the report — you aren't asked about a missing flag.
+2. **Plan.** It asks before custom checks or probes, then shows the update and
+   refresh commands, including deletions. You can proceed, narrow the scope, or cancel.
+3. **Bump.** Each manager's approved update runs, then its refresh. Safe retries
+   and equivalent built-in flag corrections happen inline. Changes to the plan
+   need your approval.
 4. **Report.** One table per manager, `From` → `To`, plus anything it had to fix and every
    stale reference it updated or deliberately left alone.
-5. **Verify.** If toolchain tools moved, it tells you to start a fresh terminal first —
-   that shell is still holding the pre-bump `PATH` — then tells you how to check the
-   result and waits. **Running your main flow is your job, not the agent's.**
+5. **Verify.** It reports tool version mismatches and explains how to check the
+   result. **Running your main flow is your job, not the agent's.**
 6. **Commits.** It prints the commands and asks first. One commit per manager, and any
    fix gets its own commit — so `git revert` on one manager's bump undoes exactly that.
 
 If your verification fails, justbump reads the release notes of the suspect dependency
-first, then fixes it — in its own commit, bounded to three attempts, after which it asks
+first, then confirms the fix with you before editing. After three failed attempts it asks
 whether to roll back, exclude that dependency, or take your description of the problem.
 
 ## The config file

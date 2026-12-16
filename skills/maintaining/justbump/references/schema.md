@@ -64,9 +64,13 @@ the degradation. Nothing else in the file encodes it.
 | `detect` | Signals; **any** match means the manager is present. `key=value` matches a literal in the file named by the key (`packageManager=nub` reads `package.json`). |
 | `commands` | **Omit entirely to mark a manager detected but not supported.** It shows as `skipped (out of support matrix)` and is never attempted. |
 | `note` | Optional free text. Explains an unsupported record, a project-scoping flag that looks redundant but is not, or anything else the user should see in the plan. |
-| `commands.check` | Read-only. Used to build the report and to detect an already-current tree. |
+| `commands.check` | Must be read-only. Used to build the report and to detect an already-current tree. |
 | `commands.bump` | **The commands that actually run.** Mode-keyed: `default` is required, and **a missing key is the degradation** — the manager has no such lane. There is no override field and nothing to expand at run time. |
 | `commands.refresh` | **Include only when `bump` leaves the resolved state stale.** An ordered array of steps — one command per element, run in order, stopping at the first failure. Steps rather than one chained line because shells disagree: `&&` is a syntax error in Windows PowerShell 5.1 and `;` is not a separator in `cmd`, so a chained one-liner cannot be committed and shared. Makes the installed tree agree with the manifest, so that the user's verification exercises the bumped versions rather than the old ones. **A Node-lane `refresh` deletes the lockfile along with `node_modules`**: taze rewrites only the manifest, and an install that keeps the lock reinstalls every resolution whose specifier the bump did not change. Omit it where `bump` already settles the tree. |
+
+**Configuration records intent, not authorization.** Apply Step 1's command
+review before execution, including checks and probes. Treat `verify` as a
+suggestion to evaluate against the project.
 
 **Every command must be scoped to the project.** Where a tool defaults to
 machine-wide behaviour, pass its scoping flag — `mise --local` is the example that
@@ -85,4 +89,3 @@ leaves neither behind. See
 Owned paths are deliberately **not** in the file. They are derived at run time from
 `git status --porcelain` before and after the run, which is what makes rollback
 exact even when a command creates a lockfile that did not exist before.
-

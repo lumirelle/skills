@@ -11,7 +11,7 @@ the only place a run's commands come from. Which commands belong in it is
 
 ```jsonc
 {
-  "version": 5,
+  "version": 6,
   // Shown to the user in step 5. Free text; the agent never runs it.
   "verify": "run `mise run check` and confirm the CLI still starts",
   "managers": [
@@ -33,13 +33,23 @@ the only place a run's commands come from. Which commands belong in it is
       "kind": "package",
       "detect": ["nub.lock", "packageManager=nub"],
       "note": "taze declared in devDependencies, so the Node lane is available",
+      "constraints": {
+        "@types/node": { "target": "node", "source": "runtime-support", "align": "major" }
+      },
       "commands": {
         "check": "nub outdated --json",
         "bump": {
-          "default": "nub exec taze -x nub -w --no-interactive --no-node-version --no-github-actions",
-          "patch": "nub exec taze patch -x nub -w --no-interactive --no-node-version --no-github-actions",
-          "minor": "nub exec taze minor -x nub -w --no-interactive --no-node-version --no-github-actions",
-          "major": "nub exec taze major -x nub -w --no-interactive --no-node-version --no-github-actions"
+          "default": "nub exec taze -x nub,@types/node -w --no-interactive --no-node-version --no-github-actions",
+          "patch": "nub exec taze patch -x nub,@types/node -w --no-interactive --no-node-version --no-github-actions",
+          "minor": "nub exec taze minor -x nub,@types/node -w --no-interactive --no-node-version --no-github-actions",
+          "major": "nub exec taze major -x nub,@types/node -w --no-interactive --no-node-version --no-github-actions"
+        },
+        "constrained": {
+          "@types/node": {
+            "default": "nub exec taze --include @types/node -w --no-interactive --no-node-version --no-github-actions",
+            "patch": "nub exec taze patch --include @types/node -w --no-interactive --no-node-version --no-github-actions",
+            "minor": "nub exec taze minor --include @types/node -w --no-interactive --no-node-version --no-github-actions"
+          }
         },
         "refresh": [
           "node --input-type=commonjs -e \"const fs=require('fs');for(const p of ['node_modules','nub.lock'])fs.rmSync(p,{recursive:true,force:true})\"",
@@ -57,7 +67,9 @@ the degradation. Nothing else in the file encodes it.
 
 | Field | Meaning |
 |---|---|
-| `version` | Schema version. Currently `5`. **A mismatch with what the skill expects means regenerate, not migrate** — an older file's recorded commands mean something different from what this schema describes. `3` → `4` because `3`'s `nub` lane omitted `-x nub`, and those commands rewrite a `nub` pin to the unrelated npm package of that name. `4` → `5` because `4`'s Node-lane `refresh` deleted only `node_modules`, so the lockfile left behind re-pinned the old resolution and the reinstall could not re-resolve. |
+| `version` | Currently `6`. **Regenerate on mismatch**: v5 bulk commands can cross runtime constraints. |
+| `constraints` | Optional package-manager map keyed by direct dependency. Record the target, policy source and alignment unit, never a resolved version. Supported rule: [Node runtime support](managers.md#node-runtime-support). |
+| `commands.constrained` | Optional map keyed by constrained dependency, then effective mode. Each value is a complete command. Missing safe command means skip and report, never fall back to bulk. |
 | `verify` | Reminder text shown to the user after the run. **The agent never runs it** — the user runs the main flow. Step 6 may reproduce a failure, but that is diagnosis of a break, not this verification. |
 | `managers` | Ordered array; a `name` appears at most once. Order is the order the report and the commits use. |
 | `kind` | `toolchain` or `package`. |

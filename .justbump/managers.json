@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "verify": "run `mise run check`, then `mise run start check` to confirm the skills CLI still runs",
   "managers": [
     {
@@ -20,13 +20,23 @@
       "kind": "package",
       "detect": ["nub.lock", "packageManager=nub"],
       "note": "taze declared in devDependencies, so the Node lane is available",
+      "constraints": {
+        "@types/node": { "target": "node", "source": "runtime-support", "align": "major" }
+      },
       "commands": {
         "check": "nub outdated --json",
         "bump": {
-          "default": "nub exec taze -x nub -w --no-interactive --no-node-version --no-github-actions",
-          "patch": "nub exec taze patch -x nub -w --no-interactive --no-node-version --no-github-actions",
-          "minor": "nub exec taze minor -x nub -w --no-interactive --no-node-version --no-github-actions",
-          "major": "nub exec taze major -x nub -w --no-interactive --no-node-version --no-github-actions"
+          "default": "nub exec taze -x nub,@types/node -w --no-interactive --no-node-version --no-github-actions",
+          "patch": "nub exec taze patch -x nub,@types/node -w --no-interactive --no-node-version --no-github-actions",
+          "minor": "nub exec taze minor -x nub,@types/node -w --no-interactive --no-node-version --no-github-actions",
+          "major": "nub exec taze major -x nub,@types/node -w --no-interactive --no-node-version --no-github-actions"
+        },
+        "constrained": {
+          "@types/node": {
+            "default": "nub exec taze --include @types/node -w --no-interactive --no-node-version --no-github-actions",
+            "patch": "nub exec taze patch --include @types/node -w --no-interactive --no-node-version --no-github-actions",
+            "minor": "nub exec taze minor --include @types/node -w --no-interactive --no-node-version --no-github-actions"
+          }
         },
         "refresh": [
           "node --input-type=commonjs -e \"const fs=require('fs');for(const p of ['node_modules','nub.lock'])fs.rmSync(p,{recursive:true,force:true})\"",

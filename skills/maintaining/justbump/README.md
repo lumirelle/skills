@@ -45,6 +45,11 @@ pnpx skills add lumirelle/skills --skill=justbump
 | `minor` | Latest minor within the same major. |
 | `major` | Any newer stable. Breaking changes possible. |
 
+`major` does not change your runtime support policy. With `engines.node: ">=22"`,
+direct `@types/node` dependencies can move within 22.x even on Node 26.
+This includes shared catalogs. justbump reports skipped majors and mismatches;
+if the target is unclear it keeps the current major and flags the uncertainty.
+
 Bare `justbump` means `default`. Only some managers can express the fine modes, and
 `degrade` is what happens when you ask for one they can't — you get the coarse lane, and
 the report tells you.

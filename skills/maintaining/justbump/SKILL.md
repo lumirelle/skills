@@ -1,12 +1,8 @@
 ---
 name: justbump
 description: >-
-  Bump every version a project pins — toolchain tools and package
-  dependencies — in one pass across all its managers, then report per manager.
-  Use when the user says "justbump", asks to bump/update/upgrade the project's
-  dependencies or tool versions, or names a mode (patch, minor, major; bare
-  means default). Not for a single dependency, a first-time install, or project
-  setup.
+  Bump every version a project pins, toolchain tools and package
+  dependencies.
 disable-model-invocation: true
 ---
 
@@ -23,21 +19,24 @@ history — the git diff and the per-manager commits are the durable record.
 
 | Term | Meaning |
 |---|---|
-| **manager** | Something that owns pinned versions in this project. `kind: toolchain` (mise: `node`, `hk`, `pkl`) or `kind: package` (nub, pnpm, go, cargo: manifest dependencies). |
+| **manager** | Something that owns pinned versions in this project. `kind: toolchain` (mise) or `kind: package` (nub, pnpm, go, cargo: manifest dependencies). |
 | **mode** | The *ceiling* on the version change allowed, not a target to reach. `default` ⊂ `patch` ⊂ `minor` ⊂ `major`. |
-| **degrade** | The manager cannot express the requested mode, so it runs its nearest coarser lane and the report says so. Never silently skip a manager. |
+| **degrade** | The manager cannot express the requested mode, so it runs its nearest coarser lane and the report says so. |
 | **stale reference** | A hard-coded copy of an item's version living outside the manager's own files — a schema URL in another tool's config, a CI pin, a doc. The manager cannot see it, so the bump has to sweep for it. |
 
 ## Modes
 
 | Mode | Ceiling |
 |---|---|
-| `default` | Stay inside the range already declared in the manifest — what `npm install` / `pnpm update` / `mise upgrade` do. |
+| `default` | Stay inside the range already declared in the manifest. |
 | `patch` | Latest patch within the same minor. |
 | `minor` | Latest minor within the same major. |
 | `major` | Any newer stable. Breaking changes possible. |
 
-Bare `justbump` means `default`. Only widen when asked.
+Bare `justbump` means `default`.
+
+**A mode is a ceiling.** Some times, a version constraint may binds a dependency to a runtime
+or tool compatibility target. 
 
 Only some managers can express the fine modes. That is expected — it is what
 `degrade` is for. [references/managers.md](references/managers.md) records, per
@@ -50,14 +49,16 @@ Apply the command review below even during generation, before any capability pro
 `.justbump/managers.json` records which managers this project uses and the exact
 command for each job.
 
-**Detection is file-based. Never infer a manager from what is installed on the
-machine.** A `pnpm` binary on `PATH` is not evidence that this project uses pnpm;
-`mise.lock` and the `packageManager` field are. The signals are in
-[references/managers.md](references/managers.md).
-
 If the file does not exist, generate it:
 
-1. **Detect** from the matrix.
+1. **Detect** from the matrix. For Node, scan manifests and catalogs for
+   [runtime constraints](references/managers.md#node-runtime-support) and record
+   them with their bulk exclusions and separate commands.
+
+   **Detection is file-based. Never infer a manager from what is installed on the
+   machine.** For example, a `pnpm` binary on `PATH` is not evidence that this project uses pnpm;
+   but `mise.lock` and the `packageManager` field are. Please refer to detection signals in
+   [references/managers.md](references/managers.md).
 2. **Write the file.** A manager the matrix covers gets `commands`; one it does not
    gets a record with `detect` and **no `commands`**. A Node package manager gets the
    four-mode Node lane only if `package.json` already declares taze; otherwise it gets
@@ -74,7 +75,6 @@ If the file does not exist, generate it:
    per-project extension point, so nothing waits for the skill itself to grow a row.
    Skipped is acceptable; silently dropped never is.
 
-If the file already exists, **rescan its `detect` signals before the plan gate**.
 Signals are cheap to re-check. Tell the user when a recorded manager's signal has
 gone, or when the repo carries a signal no record covers, and offer to regenerate —
 that is what keeps path 2 from depending on the user happening to notice.
@@ -88,7 +88,7 @@ Never invent a command for a manager the matrix does not cover.
 ### Review Commands Before Execution
 
 For new and existing configs, validate the schema and compare each complete `check`,
-`bump` and ordered `refresh` against the applicable manager, mode and lane in
+`bump`, `constrained` command and ordered `refresh` against the applicable manager, mode and lane in
 [references/managers.md](references/managers.md). Treat any difference or uncertain
 match as **custom**. A manager name or a config flag grants no trust.
 
@@ -123,6 +123,10 @@ updates-available status with valid update data. On errors or ambiguous output,
 report the failed check and pause that manager for retry or exclusion. Only a
 successful check with no updates means `unchanged`.
 
+Resolve each constraint from current project evidence, even if the check
+only lists the latest major. Show the target, effective mode, separate commands
+and any blocked update in the plan. Apply the same limits to retries and fallbacks.
+
 Then show the plan and wait:
 
 | Manager | Kind | Requested → Effective Mode | Bump | Ordered Refresh | Effects |
@@ -141,14 +145,17 @@ degrade to `default` becomes visible *before* the run instead of in the report.
 
 ## Step 3 — bump
 
-**Skip a manager whose `check` reported nothing to change.** No bump to make means no
+**Skip a manager with no eligible updates after applying constraints.** No bump to make means no
 `refresh` either — and the Node lane's `refresh` deletes `node_modules` and the lockfile
 and re-resolves the tree, which would churn it for zero version movement.
 Report that manager as `unchanged` and move on. A mode the manager cannot express is *not* a
 reason to skip it; that is `degrade`, and it still runs.
 
-Run the reviewed `bump` command for the approved mode without expanding
-placeholders or reloading commands from the working tree.
+Run the reviewed `bump` for eligible ordinary updates, then each eligible
+`constrained` command, without expanding placeholders or reloading commands
+from the working tree. Check the diff after each pass; stop on out-of-scope
+changes. Refresh once after both passes and verify constrained resolutions
+in the lockfile against their owning manifests or catalogs.
 
 Then run `refresh` where the record has one. Its job is that **the verification in
 step 5 exercises the bumped versions**: a `bump` that only edits the manifest leaves
@@ -198,7 +205,10 @@ reported as changing, search the repo for its **old** version:
 
 **`hk` is a migration, not a version edit.** When the bumped `hk` is 2.15.0 or later,
 replace a confirmed `package://…/hk@…` import with its `hk:/` module — `hk:/Config.pkl`
-for the `amends`, `hk:/Builtins.pkl` for the builtins import. Only a project still below
+for the `amends`, `hk:/Builtins.pkl` for the builtins import. Include the
+[`PklProject` reader](references/managers.md#configure-the-hk-module-reader)
+in the migration plan and verify it even if imports already use `hk:/`.
+Only a project still below
 2.15.0 keeps the `package://` form and bumps the version inside the URL.
 
 **The main flow will not catch this**, which is why it is a rule rather than something
@@ -247,6 +257,9 @@ Then, per manager, one row per changed item:
 
 Cap a table at roughly 30 rows. For anything larger, summarise per manifest file
 and state how many rows were omitted — the full detail is in the diff.
+
+Explain each skipped major, uncertain target and existing mismatch, even
+for unchanged managers.
 
 If step 3 needed a fix, say so here — and list every stale reference you updated, or
 deliberately left alone. Never let a fix, or an untouched stale pin, hide in the diff.

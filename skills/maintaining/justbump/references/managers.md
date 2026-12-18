@@ -107,6 +107,45 @@ check, so it must not read that error as "stop and ask". A `mix` row is probed w
 **`mix help <task>`**, which prints the task's own documentation — including the exit-code
 semantics below.
 
+## Node Runtime Support
+
+**Detect at generation and rescan before planning.** For direct `@types/node`
+in the root or any workspace, follow `catalog:` references to their default or
+named catalog. Record the [constraint](schema.md) once on the package manager.
+Update each version owner once, preserving catalog links. Ignore transitive copies.
+
+**Resolve per owner on every run.** An explicit runtime migration takes
+precedence: plan it separately with the requested target. Otherwise use the
+deployment or host runtime (e.g. a VS Code extension host). For libraries and
+CLIs use the oldest Node LTS major supported by project policy and `engines.node`.
+Development pins, installed Node and npm's `latest` do not establish support.
+
+- Missing or conflicting evidence: flag it and keep the current major. If
+  consumers of one catalog disagree, report the conflict and skip that entry.
+- Existing mismatch: report both majors and leave the entry alone. Never
+  silently downgrade, change `engines.node` or treat types as a stale copy.
+- With `>=22` and `^22.20.0`, even on Node 26, `major` may select a newer
+  22.x but skips 24.x and 26.x. Check for eligible in-major releases before
+  concluding that only a blocked upgrade exists.
+
+**Generate both passes** with the project's declared taze runner and all
+normal safety flags (see [complete commands](schema.md)):
+
+1. Exclude `@types/node` from every bulk mode with `-x @types/node`
+   (`-x nub,@types/node` for nub). Other dependencies keep their requested mode.
+2. Record `--include @types/node` commands for `default`, `patch` and `minor`.
+   Select the matching key except that `major` selects `minor`. Require a
+   single current major and a range that stays within it for `default`.
+   Finish before refresh: taze needs the existing `bun.lock` or `bun.lockb`
+   to discover Bun catalogs.
+
+Check the installed updater's workspace coverage and project overrides.
+If a name filter would also touch a skipped owner, use reviewed scoped commands
+or skip that pass. For native lanes and fallbacks, use only commands proven
+to respect the same limits. If bulk cannot isolate constrained entries, offer
+a reviewed targeted alternative or skip the unsafe command. Report gaps;
+verify both specifiers and lockfile resolutions after refresh.
+
 ## The Node lane: taze
 
 Only `taze` expresses all four modes, so **every Node package manager's recorded
@@ -150,7 +189,7 @@ fix it.
 **Write the commands out in full in `managers.json`** — one line per mode, no
 placeholder, no `engine` field for the agent to expand at run time. The file exists so
 that what will run is readable and reviewable, and an indirection defeats that. `-w`
-writes `package.json` **and nothing else** — taze is not a package manager, and ships
+writes manifests and catalogs — taze is not a package manager, and ships
 `--install` / `--update` as separate flags precisely because `-w` does not install.
 
 ### The Node lane always needs `refresh`
@@ -294,6 +333,31 @@ sweep is a migration, not a version edit: when the bumped `hk` is 2.15.0 or late
 each confirmed `package://…/hk@…` import with its `hk:/` module (`hk:/Config.pkl` for the
 `amends`, `hk:/Builtins.pkl` for the builtins import); only a project still below 2.15.0
 keeps the `package://` form and bumps the version inside it.
+
+### Configure the hk Module Reader
+
+For `hk` 2.15.0 and later, standalone Pkl needs a reader to resolve `hk:/`
+imports. Find the `PklProject` governing `hk.pkl`. Merge the `hk` entry into
+its evaluator settings, preserving other readers and project settings. Keep
+an equivalent reader; flag a conflicting one before replacing it. If no project
+applies, create `PklProject` beside `hk.pkl`:
+
+```pkl
+amends "pkl:Project"
+
+evaluatorSettings {
+  externalModuleReaders {
+    ["hk"] {
+      executable = "hk"
+      arguments { "read" }
+    }
+  }
+}
+```
+
+Run `hk validate` and evaluate the config with standalone Pkl from the
+project directory (`pkl eval -x steps.keys hk.pkl`). Report both the import and
+reader changes; `hk validate` alone does not exercise the external reader.
 
 ### Where hard-coded versions live
 

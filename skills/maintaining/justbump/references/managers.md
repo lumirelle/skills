@@ -1,346 +1,118 @@
 ---
 name: justbump-managers
-description: The language → manager detection matrix, per-manager commands, the Node lane, and the stale reference sweep.
+description: Project detection, non-Node capabilities, external pins and hk migrations.
 ---
 
-# Managers
-
-The detection matrix, the commands each manager runs, and the sweep for versions
-hard-coded outside the manager's own files. The config format itself is
-[schema.md](schema.md).
+# Manager Capabilities
 
 ## Detection
 
-**Signals come from the repo, never from the machine.** A `pnpm` binary on `PATH` is
-not evidence that this project uses pnpm — only `pnpm-lock.yaml` or a
-`packageManager` field is. Never detect from `command -v`, from a version-manager
-listing, or from what happens to be installed. `mise ls` and even
-`mise ls --current` mix the project's tools with the user's global
-`~/.config/mise/config.toml`, so they are not project signals either.
+Use files in the project, never installed binaries or global tool listings.
+Resolve each independent project root separately. A manifest identifies an
+ecosystem; verify the manager from its fields and lockfiles. For Node use
+[Node detection and commands](node.md).
 
-**Lockfiles and `packageManager` decide. Priority order only breaks ties.** A repo
-with both `pnpm-lock.yaml` and `nub.lock` is a repo someone is mid-migration into —
-prefer the `packageManager` field, and if that is absent too, prefer the one whose
-lockfile git is tracking.
-
-| Signal in the repo | Kind | Managers, in priority order |
-|---|---|---|
-| `mise.toml`, `.mise.toml`, `mise.local.toml`, `.config/mise.toml`, `mise.lock`, `.tool-versions` | toolchain | `mise` |
-| `package.json`, `nub.lock`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `package-lock.json`, `yarn.lock`, `bun.lock`, `bun.lockb` | package | `nub` → `pnpm` → `npm` → `yarn` → `bun` |
-| `go.mod` | package | `go` |
-| `Cargo.toml` | package | `cargo` |
-| `pyproject.toml`, `uv.lock`, `poetry.lock`, `requirements.txt` + `requirements.in` | package | `uv` → `poetry` → `pip-tools` |
-| `Gemfile`, `Gemfile.lock` | package | `bundler` |
-| `composer.json`, `composer.lock` | package | `composer` |
-| `deno.json`, `deno.jsonc` | package | `deno` |
-| `mix.exs` | package | `mix` |
-| `*.csproj`, `*.sln` | package | `dotnet` |
-| `pom.xml`, `build.gradle*` | package | `maven` / `gradle` |
-
-**This table is the trigger set; a `detect` row is the record's re-check list.** Two
-files that detect the same ecosystem are one row, because the file alone does not name
-the manager: `package.json` does not say nub or pnpm, and `pyproject.toml` does not say
-uv or poetry. The per-manager tables then name the narrower signals, including content
-markers this table cannot hold — `packageManager=nub` inside `package.json`, `[tool.uv]`
-and `[tool.poetry]` inside `pyproject.toml`.
-
-The two lists are kept consistent in one direction: **every file a `detect` row names
-must appear here**, or a manager can be detected without being re-checked on the next run.
-The reverse does not hold — a bare `package.json` triggers the Node row long before any
-lockfile exists, which is what the priority order is for.
-
-A toolchain manager and a package manager coexist and both run — `mise` owns `node`
-the runtime, `nub` owns the packages `node` executes.
-
-### Managers the matrix does not cover
-
-A detected signal with no row above is **recorded as unsupported — not improvised,
-not dropped**. Write a normal record carrying `detect` and no `commands`: it appears
-in the plan and the report as `skipped (out of support matrix)` while every other
-manager still runs. **One unsupported manager never blocks the pass** — a `Brewfile`
-should not veto `nub`.
-
-Do **not** improvise a command for it. At the generation gate, offer the user the
-chance to supply the commands; if they do, the record becomes a normal (unverified)
-entry. That is the intended way coverage grows per project, without editing this
-file.
-
-The same applies to a tool pin with no manager for it: `.nvmrc`, `.python-version`,
-`rust-toolchain.toml`, `.ruby-version` are detection hints only. If one is present and
-no toolchain manager is configured, record it as unsupported rather than reaching for
-`nvm` / `pyenv` / `rbenv` — those are shell functions, and they do not run reliably
-from a non-interactive agent shell.
-
-### A detected manager whose binary is missing
-
-Detection is file-based, so a fresh clone can carry a signal — `Cargo.toml`, a
-`uv.lock` — whose tool is not installed locally. That is not a detection error and not
-a reason to skip it: run it through the detected toolchain manager first
-(`mise x cargo -- …`, `mise x uv -- …`). If the toolchain manager cannot supply it
-either, it is an ordinary step-3 failure to fix and report.
-
-Note that a tool being *installed* is never the reverse signal. `uv` and `pnpm` may
-both be installed and neither may be a manager of this project.
-
-A manager with no row in this file — one the user supplied at the generation gate — has
-**no native lane**. Nothing here describes its fallback, so a failure there is a stop
-and ask, never a guess.
-
-### Probing before a first mutating use
-
-For custom or outdated commands, verify syntax before first mutation. Apply
-Step 1's command review to probes too. Use the manager's own help entry point;
-never append flags to an arbitrary command string. If unsure, stop and ask.
-
-**The probe is `<manager> <subcommand> --help`** — version-exact, where a web search can
-return a different release. `mix` is the exception: mix tasks parse their own arguments
-and reject `--help` as an unknown option.
-
-```
-$ mix hex.outdated --help
-** (Mix) Could not invoke task "hex.outdated": 1 error found!
---help : Unknown option
-```
-
-An agent that probes a `mix` row the ordinary way gets an error rather than a version
-check, so it must not read that error as "stop and ask". A `mix` row is probed with
-**`mix help <task>`**, which prints the task's own documentation — including the exit-code
-semantics below.
-
-## Node Runtime Support
-
-**Detect at generation and rescan before planning.** For direct `@types/node`
-in the root or any workspace, follow `catalog:` references to their default or
-named catalog. Record the [constraint](schema.md) once on the package manager.
-Update each version owner once, preserving catalog links. Ignore transitive copies.
-
-**Resolve per owner on every run.** An explicit runtime migration takes
-precedence: plan it separately with the requested target. Otherwise use the
-deployment or host runtime (e.g. a VS Code extension host). For libraries and
-CLIs use the oldest Node LTS major supported by project policy and `engines.node`.
-Development pins, installed Node and npm's `latest` do not establish support.
-
-- Missing or conflicting evidence: flag it and keep the current major. If
-  consumers of one catalog disagree, report the conflict and skip that entry.
-- Existing mismatch: report both majors and leave the entry alone. Never
-  silently downgrade, change `engines.node` or treat types as a stale copy.
-- With `>=22` and `^22.20.0`, even on Node 26, `major` may select a newer
-  22.x but skips 24.x and 26.x. Check for eligible in-major releases before
-  concluding that only a blocked upgrade exists.
-
-**Generate both passes** with the project's declared taze runner and all
-normal safety flags (see [complete commands](schema.md)):
-
-1. Exclude `@types/node` from every bulk mode with `-x @types/node`
-   (`-x nub,@types/node` for nub). Other dependencies keep their requested mode.
-2. Record `--include @types/node` commands for `default`, `patch` and `minor`.
-   Select the matching key except that `major` selects `minor`. Require a
-   single current major and a range that stays within it for `default`.
-   Finish before refresh: taze needs the existing `bun.lock` or `bun.lockb`
-   to discover Bun catalogs.
-
-Check the installed updater's workspace coverage and project overrides.
-If a name filter would also touch a skipped owner, use reviewed scoped commands
-or skip that pass. For native lanes and fallbacks, use only commands proven
-to respect the same limits. If bulk cannot isolate constrained entries, offer
-a reviewed targeted alternative or skip the unsafe command. Report gaps;
-verify both specifiers and lockfile resolutions after refresh.
-
-## The Node lane: taze
-
-Only `taze` expresses all four modes, so **every Node package manager's recorded
-`bump` map is built from taze**, with that manager's own runner substituted:
-
-| Mode | Command |
+| Signals | Manager |
 |---|---|
-| `default` | `<runner> -w --no-interactive --no-node-version --no-github-actions` |
-| `patch` | `<runner> patch -w --no-interactive --no-node-version --no-github-actions` |
-| `minor` | `<runner> minor -w --no-interactive --no-node-version --no-github-actions` |
-| `major` | `<runner> major -w --no-interactive --no-node-version --no-github-actions` |
+| `mise.toml`, `.mise.toml`, `mise.local.toml`, `.config/mise.toml`, `.config/mise.local.toml`, `mise.lock`, `.tool-versions` | mise |
+| `go.mod` / `Cargo.toml` | go / cargo |
+| `pyproject.toml` with `[tool.uv]` or `[tool.poetry]`, `uv.lock` or `poetry.lock` | uv or poetry |
+| `requirements.in` and `requirements.txt` | pip-tools |
+| `Gemfile` or `Gemfile.lock` | bundler |
+| `deno.json` or `deno.jsonc` | deno |
+| `composer.json` or `composer.lock` / `mix.exs` | composer / mix |
+| `pom.xml` / `build.gradle*` / `*.csproj` or `*.sln` | maven / gradle / dotnet |
 
-| Manager | `<runner>` — the declared binary | native lane |
-|---|---|---|
-| `nub` | `nub exec taze -x nub` | `nub update` / `nub update --latest` — `patch` and `minor` degrade |
-| `pnpm` | `pnpm exec taze` | `pnpm update` / `pnpm update --latest` — `patch` and `minor` degrade |
-| `npm` | `npx taze` | `npm update` — **no wider lane**, verified: `npm update` has no `--latest` |
-| `yarn` | `yarn exec taze` | classic is **four-mode** (verified): `yarn upgrade` / `--latest --tilde` / `--latest --caret` / `--latest`; berry has only `yarn up` (default) |
-| `bun` | `bunx taze` | `bun update` / `bun update --latest` (both verified, 1.4.2) |
+Flag ambiguous evidence in the plan. Record uncovered signals such as a
+`Brewfile`, bare Python manifest or standalone runtime pin (`.nvmrc`,
+`.python-version`, `rust-toolchain.toml`, `.ruby-version`) without commands.
+If a binary is missing, try the existing project toolchain (`mise x -- …`)
+only if it can supply the declared binary without provisioning during inspection.
 
-`nub` carries one extra flag on every mode: `-x nub` (`--exclude nub`). The npm package
-named `nub` is **not** nubjs/nub — it is an unrelated package last published in 2014 at
-`1.0.0` — so a `package.json` that names `nub` would have taze resolve that entry and
-rewrite the pin to a different tool. nub itself is installed by the toolchain manager
-(`github:nubjs/nub` or `nub`), never by the package manager, so nothing in `package.json` is
-ever a legitimate source for it. The flag is nub-specific: the `pnpm` / `npm` / `yarn`
-/ `bun` lanes do not take it.
+## Command Selection
 
-**taze is the engine only when the project already declares it** — in `dependencies`
-or `devDependencies` of `package.json`. That is the precondition for the Node lane,
-checked at generation time. A project that does not declare taze gets the native lane,
-and with it the mode degradation that has nothing to do with taze being broken.
+Use only supported commands for the installed version. Check unfamiliar flags
+with `<manager> <subcommand> --help` or `mix help <task>`. A help entry proves
+syntax, not upgrade scope. Treat checks as inspection only when their project
+configuration, plugins and lockfile behavior permit it.
 
-**Never fetch taze.** The runners above all resolve `node_modules/.bin`; the fetching
-forms (`dlx`, `x`, `npx --yes` against a missing local binary) ignore the project's
-pin, so a run would execute a different taze version than the one the project chose,
-and it would need the network to do it. A missing binary means `node_modules` is not
-installed — run `refresh` first, and fall back to the native lane if that does not
-fix it.
+| Manager | Check | Default | Additional Modes | Refresh |
+|---|---|---|---|---|
+| mise | `mise outdated --no-global --json` | `mise upgrade --no-global` | major: `mise upgrade --no-global --bump` | — |
+| go | `go list -mod=readonly -m -u all` | `go get -u ./...` | patch: `go get -u=patch ./...`; minor: same as default | — |
+| cargo | `cargo update --dry-run` | `cargo update` | See below | — |
+| uv | `uv tree --locked --outdated` | `uv lock --upgrade` | — | `uv sync` |
+| poetry | `poetry show --outdated` | `poetry update` | — | — |
+| pip-tools | `pip-compile --dry-run --upgrade` | `pip-compile --upgrade` | — | `pip-sync` |
+| bundler | `bundle outdated` | `bundle update --all` | append `--patch --strict`, `--minor --strict` or `--major` within Gemfile limits | — |
+| deno | `deno outdated` | `deno outdated --update` | major: `deno outdated --update --latest` | — |
+| composer | `composer outdated` | `composer update` | — | — |
+| mix | `mix hex.outdated` | `mix deps.update --all` | — | — |
 
-**Write the commands out in full in `managers.json`** — one line per mode, no
-placeholder, no `engine` field for the agent to expand at run time. The file exists so
-that what will run is readable and reviewable, and an indirection defeats that. `-w`
-writes manifests and catalogs — taze is not a package manager, and ships
-`--install` / `--update` as separate flags precisely because `-w` does not install.
+- **mise:** Override the major check with `mise outdated --no-global --bump --json`.
+  Otherwise a current Node 20 can hide Node 22. Accept `--local` where it is
+  the equivalent project-only flag. Confirm sources belong to the project.
+- **Go:** Intersect outdated modules with direct `go.mod` requirements reachable
+  from the packages targeted by `./...`. Check build tags, workspace scope and
+  replacements. Indirect-only updates do not trigger a run; report incidental
+  changes separately and flag uncovered direct modules rather than calling them
+  current. Separate module path changes (e.g. `/v2`) require migration. Inspect
+  actual writes to `go.mod`, `go.sum` and toolchain directives. `-mod=readonly`
+  alone does not protect `go.sum`; isolate inspection if sums may change.
+- **Cargo:** A default dry run cannot rule out incompatible updates. Only plan
+  `cargo update --breaking` with a supporting toolchain and matching dry run.
+  `cargo upgrade --incompatible` requires installed cargo-edit, separate review
+  and lockfile reconciliation; it is not a drop-in replacement.
+- **Python:** Require a verified project-exclusive environment for synchronization.
+  Both `uv sync` and `pip-sync` may remove unrelated packages. A missing or stale
+  lock under `--locked` is a failed check. `--upgrade` still respects requirements.
+- **Exit status:** mise and Composer can return 0 with updates. Mix returns 1
+  for outdated dependencies; distinguish errors and filter by requirements.
+  Confirm other tools' status conventions for the installed version.
+- **Maven:** Use `mvn versions:display-dependency-updates` for inspection and
+  `mvn versions:use-latest-releases` for updates. Append the same flags to
+  both commands and write out all four modes:
 
-### The Node lane always needs `refresh`
+  | Mode | Flags |
+  |---|---|
+  | `default`, `minor` | `-DallowMajorUpdates=false` |
+  | `patch` | `-DallowMinorUpdates=false -DallowMajorUpdates=false` |
+  | `major` | none |
 
-Because taze stops at the manifest, the lockfile and `node_modules` are left on the
-old versions. Upgrade against an empty tree rather than whatever the last install
-hoisted — as **three recorded steps**, not one chained command: delete, install,
-dedupe. The delete takes `node_modules` **and the manager's lockfile**, because an
-install honours a lock entry whose specifier the bump did not rewrite: delete only the
-installed tree and `<pm> install` reinstalls the old resolution from the lock. The
-fresh resolution is still bounded by the ranges in the manifest — the ones the bump
-just wrote — so this re-resolves the tree rather than widening the bump.
+  Verify both goals support the limits and use the same version segments
+  for the project's versions. Check effective plugin settings, release filters
+  and property-managed dependencies. Surface coverage gaps; do not assume an
+  ignored flag enforces a limit. Account for `pom.xml.versionsBackup` before
+  writing and keep backups out of commits.
+- **No safe bulk default:** Gradle `dependencyUpdates` requires a plugin. .NET bulk support
+  depends on the SDK. Record detection only unless a project-specific command
+  set is reviewed. Constraint edits for Poetry, Composer or Mix likewise need
+  a separate concrete plan.
 
-| Manager | `detect` | check | `refresh` steps |
-|---|---|---|---|
-| `nub` | `nub.lock`, `packageManager=nub` | `nub outdated --json` | `<delete>`, `nub install`, `nub dedupe` |
-| `pnpm` | `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packageManager=pnpm` | `pnpm outdated` | `<delete>`, `pnpm install`, `pnpm dedupe` |
-| `npm` | `package-lock.json`, `packageManager=npm` | `npm outdated --json` | `<delete>`, `npm install`, `npm dedupe` |
-| `bun` | `bun.lock`, `bun.lockb`, `packageManager=bun` | `bun outdated` | `<delete>`, `bun install`, `bun dedupe` |
-| `yarn` | `yarn.lock` | **berry has none** — verified: `yarn outdated` → *Couldn't find a script named 'outdated'*, and the only upgrade commands are `yarn up` and the interactive `yarn upgrade-interactive`. Classic: `yarn outdated --json` (verified) | berry: `<delete>`, `yarn install`, `yarn dedupe`; classic: `<delete>`, `yarn install` (classic has no `dedupe`) |
+## External Version References
 
-`dedupe` availability is decided at generation time — probe it rather than assuming,
-and record the fallback as a bare `<pm> install` when the manager has no `dedupe`.
+Before planning, identify likely copies of changing pins. After each manager,
+search actual prior versions, including `v` and `name@` forms, in project files
+outside manager-owned declarations. Exclude lockfiles, `.git`, submodules,
+`node_modules`, vendored sources and build outputs.
 
-**`<delete>` is the lane's runtime, not a shell command, and it names both paths.**
-`rm -rf` is POSIX-only and `Remove-Item -Recurse -Force` is PowerShell-only, so either
-spelling breaks half the machines a committed config gets read on. Chaining breaks
-them too: `&&` is a syntax error in Windows PowerShell 5.1, and `;` is not a
-separator in `cmd`. One command, no chaining, one spelling everywhere:
-
-```
-node --input-type=commonjs -e "const fs=require('fs');for(const p of ['node_modules','<lockfile>'])fs.rmSync(p,{recursive:true,force:true})"
-bun -e "const fs=require('fs');for(const p of ['node_modules','bun.lock','bun.lockb'])fs.rmSync(p,{recursive:true,force:true})"
-```
-
-The first takes each manager's own lockfile:
-
-| Manager | the `<lockfile>` in the delete step |
-|---|---|
-| `nub` | `nub.lock` |
-| `pnpm` | `pnpm-lock.yaml` |
-| `npm` | `package-lock.json` |
-| `yarn` | `yarn.lock` |
-
-The second is for `bun` (verified, 1.4.2 — `bun -e` is a real eval and takes `require`
-even in a `type: module` package). It removes **both** `bun.lock` and the older
-`bun.lockb`: `bun install` migrates a `bun.lockb` into `bun.lock`, so a leftover
-`.lockb` would seed the resolution just as a lockfile would. Node's form is verified on
-v26.10.0; `--input-type=commonjs` keeps `require` available whatever the package's
-`type` field says. Every lane already has its runtime on `PATH`, so the delete adds no
-dependency the lane did not have.
-
-### Managers that do not need `refresh`
-
-Omit `refresh` where `bump` already settles the tree, since a second command for the
-same result is just time:
-
-- **`mise`** — `mise upgrade` installs the new tools and updates `mise.lock`.
-- **`cargo`** — `cargo update` writes `Cargo.lock`.
-- **native Node lanes** (`nub update`, `pnpm update`, `npm update`) — they resolve and
-  install in one shot.
-- **`go`** — `go get -u` writes `go.mod` and `go.sum` and downloads. `go mod tidy` is
-  hygiene (pruning unused modules), not consistency, so it is not a `refresh`.
-
-The exception worth keeping a `refresh` for: **`uv`**, where `uv lock` writes the
-lockfile but not the venv, and both `uv tree --outdated` and any user verification read
-the venv.
-
-Non-Node managers never use taze. A manager whose `bump` map has fewer keys simply
-has fewer modes — the missing key *is* the degradation, so it is data rather than a
-run-time judgment call.
-
-### taze's traps
-
-- **Never use taze as a check or a preview.** taze reads a project config
-  (`.tazerc.json`, or a `taze` key in `package.json`), and `"write": true` there
-  makes *every* invocation mutating — including `--json`, which reads like a
-  preview: with `"write": true` in the config, `taze --json` without `-w` rewrites
-  `package.json`. Inspect with the manager's own `check` command instead (those are
-  verified read-only), and call taze only at the point in step 3 where a write is
-  intended. `--no-write` overrides the config if you ever genuinely need a read-only
-  taze run.
-- Pass `--no-interactive`. A project config may set `"interactive": true`, which
-  would otherwise hang an agent shell waiting for input. The plan was confirmed in
-  step 2, so nothing here should prompt.
-- **Never fetch taze, and never add it to `package.json`.** Use the project's declared
-  binary; a bump run must not install tooling — not ephemerally, and not by editing
-  the manifest.
-- Always pass `--no-node-version --no-github-actions`. Both are already the default,
-  but pass them explicitly so taze stays inside `package.json` and never fights
-  `mise` over the `node` pin.
-- If taze is undeclared, plan the native lane. If a declared binary fails,
-  follow Step 3's approval rules for retries and fallbacks.
-
-### `check` commands are read-only
-
-Every `commands.check` is inspection only and must never mutate. The known ones are
-verified read-only: `mise outdated --json` and `nub outdated --json` exit without
-touching a tracked file. Do not substitute taze for a `check` command — see the taze
-traps above.
-
-**Check both output and exit status.** Check commands disagree about what "outdated
-found" means to a shell: `nub outdated --json` exits **1** when updates exist while
-`mise outdated --json` exits **0**, and classic `yarn outdated` exits **1** as well.
-An error, truncated output or unexpected status is a failed check, even if
-some update rows were printed.
-
-**One exception to "always use the manager's own check".** Where a Node manager has no
-native check — yarn berry, verified above — the check is
-`<runner> taze --json --no-write`, a read-only taze run. `--no-write` overrides a
-project's `"write": true`, which is the only reason taze can be trusted here at all;
-never drop the flag. If taze is not declared either, there is no check: record it,
-report it, and stop rather than guessing.
-
-## Stale references
-
-A manager owns its own files; it does not own every copy of a version. For example, some
-deploy configuration may hard-code the runtime version, like `netlify.toml`:
-
-```toml
-[build.environment]
-NODE_VERSION = "26.12.0"
-```
-
-Bump `node` (dev engine) does not change build-time `node`. A runtime version mismatch
-between dev-time and build-time may cause strange problems; the main flow cannot see this
-drift, so the sweep in step 3 has to.
-
-The same applies when a tool's own schema or import URL is versioned. `hk` is pinned in
-`mise.toml` / `mise.lock`; 2.15.0 and later accept the versionless `hk:/Config.pkl`, so
-that form cannot drift, but a legacy `package://` pin still copies the release version:
-
-```
-amends "package://github.com/jdx/hk/releases/download/v2.4.0/hk@2.4.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.4.0/hk@2.4.0#/Builtins.pkl"
-```
-
-Bump `hk` and the first copy moves while the second keeps validating against 2.4.0 — and
-`hk validate` still passes, because the old release is still downloadable. For `hk` the
-sweep is a migration, not a version edit: when the bumped `hk` is 2.15.0 or later, replace
-each confirmed `package://…/hk@…` import with its `hk:/` module (`hk:/Config.pkl` for the
-`amends`, `hk:/Builtins.pkl` for the builtins import); only a project still below 2.15.0
-keeps the `package://` form and bumps the version inside it.
+Edit only an approved live pin with evidence of shared ownership and policy:
+for example `NODE_VERSION` in a deployment targeting the same runtime or
+`FROM node:20.11.0` in its container. Match exact structured keys, image names
+or package identities; `go` does not identify `golangci-lint`. Treat unrelated
+matrix versions, minimum support ranges, fixtures, prose and ambiguous matches
+as candidates to report, not replace.
 
 ### Configure the hk Module Reader
 
-For `hk` 2.15.0 and later, standalone Pkl needs a reader to resolve `hk:/`
-imports. Find the `PklProject` governing `hk.pkl`. Merge the `hk` entry into
-its evaluator settings, preserving other readers and project settings. Keep
-an equivalent reader; flag a conflicting one before replacing it. If no project
-applies, create `PklProject` beside `hk.pkl`:
+When upgrading hk, check `hk.pkl` even if a URL has drifted from the old pin.
+Below 2.15.0 keep the versioned package URL and update both release and package
+versions. From 2.15.0 migrate confirmed hk `Config.pkl` and `Builtins.pkl`
+imports to `hk:/Config.pkl` and `hk:/Builtins.pkl`.
+
+Even for existing `hk:/` imports, check the governing `PklProject`. Merge the
+reader without replacing other settings, keep equivalent readers and surface
+conflicts before editing. If none applies, create beside `hk.pkl`:
 
 ```pkl
 amends "pkl:Project"
@@ -355,182 +127,18 @@ evaluatorSettings {
 }
 ```
 
-Run `hk validate` and evaluate the config with standalone Pkl from the
-project directory (`pkl eval -x steps.keys hk.pkl`). Report both the import and
-reader changes; `hk validate` alone does not exercise the external reader.
+Include reader changes and validation in the plan. Run `hk validate` and
+`pkl eval -x steps.keys hk.pkl` from the project directory; only the latter
+exercises standalone Pkl's reader. Report both results.
 
-### Where hard-coded versions live
-
-| Place | Example |
-|---|---|
-| A versioned schema or package import | `package://…/v2.0.0/tool@2.0.0#/Config.pkl` in a Pkl config |
-| CI tool setup | `node-version: 20` in a workflow, `uses: jdx/mise-action@…` |
-| Container images | `FROM node:20.11.0` in a Dockerfile |
-| Pre-commit hooks | `rev: v1.2.3` in `.pre-commit-config.yaml` |
-| Docs, comments, READMEs | "requires Go 1.21 or newer" |
-| Task runners and Makefiles | a pinned `TOOL_VERSION :=` variable |
-
-This is most common for `kind: toolchain` tools, whose configs point at versioned
-releases, but the sweep is driven by whatever `check` said changed — a `package.json`
-dependency can be hard-coded in a doc too.
-
-### The search
-
-For each changed item, search its old version, decorated. For the `node` example above:
-
-```bash
-grep -rn -e '26\.12\.0' -e 'v26\.12\.0' -e 'node@26\.12\.0' \
-  --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=vendor \
-  --exclude-dir=sources --exclude-dir=dist --exclude-dir=coverage .
-```
-
-**The exclusions are load-bearing.** A lockfile can legitimately contain the same version
-string for an unrelated package, and the manager has already rewritten its own. Every
-lockfile is excluded for that reason.
-
-**Confirmed vs candidate.** A hit is confirmed when the tool's name appears on the same
-line or in the enclosing URL/path (`node@26.12.0`, `nodejs.org/dist/v26.12.0/`), **as a
-whole token**, **and** the file is one the toolchain consumes — a `*.pkl` / `*.toml` /
-`*.yaml` / `*.json` config, a CI workflow, a Dockerfile, a Makefile. Everything else is
-a candidate: report it, never edit it.
-
-**A substring is not a match.** Require a delimiter that is not `[A-Za-z0-9_-]` — `@`,
-`/`, `.`, space, quote, or end of line — on both sides. Otherwise a tool whose name is a
-prefix of another's gets confirmed on the other's line: `go` matches `golangci-lint`,
-`hk` matches `hkx`, `uv` matches `uvicorn`, `nub` matches `nubx`. That last one is not
-hypothetical — `nubx` is nub's own alias.
-
-Prose is a candidate **even when it names the tool**: a version in Markdown is at least
-as likely to be a historical record, a migration note, or an example as a live pin. The
-cost of a missed reference is a stale pin someone finds later; the cost of a wrong edit
-is a corrupted manifest — or a corrupted illustration.
-
-## Manager command sets
-
-Every manager below was verified by running the tool. The Node family's commands live
-in [The Node lane](#the-node-lane-taze); everything else is here.
-
-### mise — verified 2026.10.0
-
-`detect`: `mise.toml`, `.mise.toml`, `mise.local.toml`, `.config/mise.toml`, `.tool-versions`, `mise.lock`
-
-`note`: `project-scoped: --local keeps this off the machine-global config`
-
-| Job | Command |
-|---|---|
-| check | `mise outdated --local --json` |
-| bump `default` | `mise upgrade --local` |
-| bump `major` | `mise upgrade --local --bump` |
-
-**No `refresh`.** `mise upgrade` installs the upgraded tools and updates `mise.lock`,
-so a following `mise install` would be a second command for the same result.
-
-**`--local` is not optional.** Without it, `mise outdated` and `mise upgrade` reach the
-user's `~/.config/mise/config.toml` too, so a project bump would upgrade machine-wide
-tools as well. A project-scoped bump must never reach outside the project.
-
-`patch` and `minor` are **not expressible** — mise has no such lane, so they degrade
-to `default`. `mise outdated` reports only versions matching the current config, so
-`node = "20"` never reports `22`; `--bump` reports the newest overall. `mise upgrade`
-keeps the config's range, `--bump` rewrites it.
-
-### go — verified 1.27.1
-
-`detect`: `go.mod`
-
-| Job | Command |
-|---|---|
-| check | `go list -m -u all` |
-| bump `patch` | `go get -u=patch ./...` |
-| bump `default`, `minor` | `go get -u ./...` |
-
-`-u` selects newer minor-or-patch releases; `-u=patch` changes the default to patch
-releases. `go.mod` records minimum versions rather than ranges, so `default` and
-`minor` are the same lane here. `go get` writes `go.mod` and `go.sum` and downloads,
-so there is no `refresh` — `go mod tidy` prunes unused modules, which is hygiene
-rather than consistency. **`major` is not expressible in place** — in Go a
-major version is a new module path, so there is nothing to bump. Degrade to `go get
--u ./...` and report that a major is a migration, not a bump.
-
-### uv — verified 0.12.23
-
-`detect`: `uv.lock`, `pyproject.toml` with `[tool.uv]`
-
-| Job | Command |
-|---|---|
-| check | `uv tree --outdated` |
-| bump `default` | `uv lock` |
-| bump `minor`, `major` | `uv lock --upgrade` |
-| refresh | `uv sync` |
-
-`--upgrade` ignores versions pinned in the existing lockfile while still honouring
-the requirements in `pyproject.toml`, so it goes exactly as far as the manifest
-allows. Widening past that means editing a requirement — that is a decision, not a
-bump, so degrade and report.
-
-### Non-Node managers
-
-Probed against installed tools on 2026-10-06; `composer` and `mix` re-probed on 2026-10-16
-(Composer 2.10.3 on PHP 8.4.26, Mix 1.20.4 on OTP 29). For changed flags,
-follow Step 3's correction rules.
-
-**The `bump` key set follows from these columns.** Unless a row says otherwise it is
-`default` plus at most one wider key, and a `—` in the wider column means `default`
-alone. `patch` and `minor` keys appear only where the tool has a flag for that lane:
-taze for the Node family, bundler's `--patch` / `--minor` / `--major`, and classic
-Yarn's `--tilde` / `--caret`.
-
-| Manager | `detect` | check | bump `default` | wider bump | refresh |
-|---|---|---|---|---|---|
-| `cargo` | `Cargo.toml` | `cargo update --dry-run` | `cargo update` | `cargo update --breaking` (unstable flag) or `cargo upgrade --incompatible` (needs `cargo-edit`) | — |
-| `poetry` | `poetry.lock`, `[tool.poetry]` | `poetry show --outdated` | `poetry update` | edit the constraint, then `poetry update` | — |
-| `pip-tools` | `requirements.txt` + `requirements.in` | `pip-compile --dry-run --upgrade` | `pip-compile` | `pip-compile --upgrade` | `pip-sync` |
-| `bundler` | `Gemfile`, `Gemfile.lock` | `bundle outdated` | `bundle update --all` | `bundle update --all --patch` / `--minor` / `--major` | — |
-| `deno` | `deno.json`, `deno.jsonc` | `deno outdated` | `deno outdated --update` | `deno outdated --update --latest` | — |
-| `dotnet` | `*.csproj`, `*.sln` | `dotnet list package --outdated` | `dotnet add package <id>` — **per package only**, there is no bulk bump | — | — |
-| `maven` | `pom.xml` | `mvn versions:display-dependency-updates` | `mvn versions:use-latest-releases` | — | — |
-| `gradle` | `build.gradle*` | `dependencyUpdates` is **not a built-in task** (verified: `gradle help --task dependencyUpdates` → not found); it needs the ben-manes plugin | — | — | — |
-| `composer` | `composer.json`, `composer.lock` | `composer outdated` | `composer update` | edit the constraint in `composer.json` | — |
-| `mix` | `mix.exs` | `mix hex.outdated` | `mix deps.update --all` | edit the constraint in `mix.exs` | — |
-
-**Bundler is a four-mode manager** — `--patch`, `--minor` and `--major` are real
-`bundle update` flags, which makes Ruby one of the few ecosystems where the fine modes
-work without taze.
-
-**What the two re-probed rows showed.** `composer outdated` exits **0** even when there is
-something to update, so its exit code carries no signal — read the output, which splits
-direct from transitive and marks `~` for a major and `!` for a patch or minor.
-`mix hex.outdated` is the opposite: it exits **1** when anything is outdated, and
-`--within-requirements` narrows that to the updates `mix.exs` already allows, which is the
-`default`-mode gate itself.
-
-Composer's `--minor-only` / `--patch-only` live on `outdated`, never on `update`, so
-neither row carries a fine-mode key: in both, **the wider lane is a constraint edit,
-because neither tool has a flag that crosses the constraint.** `composer update` and
-`mix deps.update --all` each re-settle their own lockfile, which is why neither row needs
-a `refresh`.
-
-Do not reach for `composer bump`. It exists and means the opposite of this skill's bump:
-it raises the lower bounds in `composer.json` to the versions already installed. It never
-moves a package to a newer version.
-
-`cargo update` respects the semver requirement already in `Cargo.toml`, so it has no
-patch/minor distinction — for a `0.x` crate the requirement is the minor.
-
-The `refresh` column follows the same rule as the verified rows: include it only where
-the bump writes the manifest or lockfile **without** installing. `pip-tools` is the
-only manager here where that happens — `pip-compile` writes `requirements.txt` and
-`pip-sync` installs it. Everything else settles in its `bump` command.
-
-Where a row shows `—`, there is no single command for that job: stop and ask the user
-rather than assembling one.
-
-<!---
+<!--
 Source references:
-- https://github.com/antfu/taze
-- https://mise.jdx.dev/cli/upgrade.html
 - https://mise.jdx.dev/cli/outdated.html
+- https://mise.jdx.dev/cli/upgrade.html
 - https://go.dev/doc/modules/managing-dependencies
 - https://doc.rust-lang.org/cargo/commands/cargo-update.html
 - https://docs.astral.sh/uv/reference/cli/
+- https://bundler.io/man/bundle-update.1.html
+- https://www.mojohaus.org/versions/versions-maven-plugin/display-dependency-updates-mojo.html
+- https://www.mojohaus.org/versions/versions-maven-plugin/use-latest-releases-mojo.html
 -->

@@ -10,7 +10,7 @@
     "@lumirelle/linter-plugins-eslint": "^0.1.0",
     "@lumirelle/linter-plugins-oxlint": "^0.1.0",
     "@lumirelle/tsconfig": "^0.2.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^22.20.8",
     "bumpp": "^12.3.0",
     "changelogithub": "^15.0.5",
     "eslint": "^10.16.0",

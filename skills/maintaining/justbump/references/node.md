@@ -43,7 +43,7 @@ eligibility before writing; refresh again only for actual declaration changes.
 |---|---|
 | nub | `nub exec taze` |
 | pnpm | `pnpm exec taze` |
-| npm | `npx --no taze` |
+| npm | `npx --no -- taze` |
 | yarn | `yarn run taze` (verify no shadowing script) |
 | bun | `bunx --no-install taze` |
 
@@ -90,6 +90,9 @@ policy and `engines.node`. Installed Node and registry latest are not policy.
 - With `>=22` and `^22.20.0`, look for newer 22.x even when latest is 26.x.
   Report blocked majors. Use `minor` for `major`, otherwise the requested
   mode; require a single current major and an in-major range for `default`.
+  For example, with `^22.10.0` already locked to `22.20.8`, a `major` request
+  still updates the declaration to `^22.20.8` if that is the latest allowed
+  release. Report the changed range and unchanged resolution separately.
 - **Native managers:** The table assumes unconstrained updates. When constraints
   apply, use verified package allowlists or equivalent isolation for ordinary
   updates. Record only supported, independently scoped constrained commands.
@@ -141,10 +144,7 @@ For eligible taze updates, record these ordered `refresh` steps:
 2. Run the selected manager's `install`.
 3. Run its `dedupe` only when supported; omit for Classic Yarn.
 
-Before deletion verify the working directory, actual lock ownership, ordinary
-file/directory types and recoverability of existing locks. Stop on unexpected
-links, project files inside deletion targets or ambiguous ownership. Deletion
-is not atomic. On failure report which paths remain and what needs reinstalling.
+Deletion is not atomic. On failure report which paths remain and what needs reinstalling.
 
 <!--
 Source references:

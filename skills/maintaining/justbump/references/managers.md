@@ -31,9 +31,8 @@ only if it can supply the declared binary without provisioning during inspection
 
 ## Command Selection
 
-Use only supported commands for the installed version. Check unfamiliar flags
-with `<manager> <subcommand> --help` or `mix help <task>`. A help entry proves
-syntax, not upgrade scope. Treat checks as inspection only when their project
+Use built-in commands directly. On syntax errors consult the manager's help
+(`mix help <task>` for Mix). Treat checks as inspection only when their project
 configuration, plugins and lockfile behavior permit it.
 
 | Manager | Check | Default | Additional Modes | Refresh |
@@ -68,7 +67,6 @@ configuration, plugins and lockfile behavior permit it.
   lock under `--locked` is a failed check. `--upgrade` still respects requirements.
 - **Exit status:** mise and Composer can return 0 with updates. Mix returns 1
   for outdated dependencies; distinguish errors and filter by requirements.
-  Confirm other tools' status conventions for the installed version.
 - **Maven:** Use `mvn versions:display-dependency-updates` for inspection and
   `mvn versions:use-latest-releases` for updates. Append the same flags to
   both commands and write out all four modes:
@@ -79,8 +77,7 @@ configuration, plugins and lockfile behavior permit it.
   | `patch` | `-DallowMinorUpdates=false -DallowMajorUpdates=false` |
   | `major` | none |
 
-  Verify both goals support the limits and use the same version segments
-  for the project's versions. Check effective plugin settings, release filters
+  Account for plugin settings, release filters
   and property-managed dependencies. Surface coverage gaps; do not assume an
   ignored flag enforces a limit. Account for `pom.xml.versionsBackup` before
   writing and keep backups out of commits.

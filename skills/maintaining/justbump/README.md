@@ -16,6 +16,8 @@ current major, or across stable majors respectively.
 
 Each updater uses its own version baseline. If the declaration, lockfile and
 installed version differ, the plan identifies which one sets the limit.
+Manifest updates include eligible version ranges even when the lockfile
+already resolves to the target version.
 
 **Read the effective mode in the plan.** If a manager lacks the requested
 mode, the plan preselects `default` and explains the difference. For example,

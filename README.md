@@ -104,7 +104,7 @@ Synced from external repositories that maintain their own skills. See [`meta.ts`
 
 ### The Project Source Layout?
 
-`skills/` is this repo's own source layout (`starting/`, `shaping/`, `building/`, `maintaining/`, `toolchain/`), which is not what the installer shows: the skills that make sense to install globally are declared in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) and listed as **Global Available**, every other skill falls to **Other** (`General` under `--list`) and is expected to be installed per project. A skill that is only meant to be invoked explicitly also carries `disable-model-invocation: true`, so the agent does not pull it in on its own.
+`skills/` is this repo's own source layout (`starting/`, `shaping/`, `building/`, `maintaining/`, `toolchain/`), which is not what the installer shows: the skills that make sense to install globally are declared in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) and listed as **Global Available**, every other skill falls to **Other** (`General` under `--list`) and is expected to be installed in a project.
 
 ### What Makes This Collection Different?
 

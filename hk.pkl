@@ -69,7 +69,6 @@ steps {
   }
 
   // Configurations
-  ["mise"] = Builtins.mise
   ["hk"] = Builtins.hk_validate
   ["pkl-format"] = (Builtins.pkl_format) {
     shell = null

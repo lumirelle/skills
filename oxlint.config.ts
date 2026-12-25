@@ -1,5 +1,6 @@
-// @ts-check
-import { oxlint } from '@lumirelle/linter-config/oxlint'
-import { options } from './linter.config.ts'
+import { oxlint } from '@lumirelle/code-style'
 
-export default oxlint(options)
+export default oxlint({
+  typeAware: true,
+  ignores: ['**/vendor/**', '**/skills/**'],
+})

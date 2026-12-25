@@ -1,27 +1,19 @@
 {
   "name": "@lumirelle/skills",
-  "type": "module",
   "version": "4.1.0",
   "private": true,
-  "packageManager": "nub@0.11.3",
+  "type": "module",
   "devDependencies": {
     "@clack/prompts": "^1.9.0",
-    "@lumirelle/linter-config": "^0.1.0",
-    "@lumirelle/linter-plugins-eslint": "^0.1.0",
-    "@lumirelle/linter-plugins-oxlint": "^0.1.0",
-    "@lumirelle/tsconfig": "^0.2.0",
+    "@lumirelle/code-style": "^0.2.0-beta.9",
     "@types/node": "^22.20.8",
     "bumpp": "^12.3.0",
     "changelogithub": "^15.0.5",
-    "eslint": "^10.16.0",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
-    "oxlint-tsgolint": "^7.0.2009",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "taze": "^21.3.0",
-    "typescript": "npm:typescript-native-bridge@^6.0.3-bridge.22.tsgo.7.0.2"
-  },
-  "overrides": {
-    "typescript": "$typescript"
+    "tsrs": "^7.1.0",
+    "typescript": "^7.1.2"
   },
   "devEngines": {
     "packageManager": {
@@ -29,5 +21,6 @@
       "version": "^0.11.3",
       "onFail": "ignore"
     }
-  }
+  },
+  "packageManager": "nub@0.11.3"
 }

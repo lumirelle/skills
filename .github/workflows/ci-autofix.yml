@@ -18,4 +18,4 @@ jobs:
     permissions:
       contents: read
     with:
-      cache-preset: 'nub,eslint'
+      cache-preset: nub

@@ -18,5 +18,5 @@ jobs:
   ci:
     uses: lumirelle/workflows/.github/workflows/ci.yml@v12
     with:
-      cache-preset: nub
+      cache-preset: aube
       test: ''

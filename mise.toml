@@ -3,19 +3,12 @@
 [tools]
 # Environments
 node = "latest"
-nub = "latest"
+aube = "latest"
 # Quality
 hk = "latest"
 pkl = "latest"
 
-[hooks.postinstall]
-run = 'nub pm pin'
-
-[deps.nub]
-description = 'Automatically install Node.js dependencies via nub.'
-sources = ['mise.toml', 'mise.lock', 'package.json', 'nub.lock']
-outputs = ['node_modules/']
-run = 'nub install'
+[deps.aube]
 auto = true
 
 [env]
@@ -43,7 +36,7 @@ hk fix {{ "--staged" if usage.staged else "--all" }} {{ usage.rest | join(sep=' 
 
 [tasks.start]
 description = 'Run CLI.'
-run = 'nub scripts/cli.ts'
+run = 'node scripts/cli.ts'
 
 [tasks.prerelease]
 description = 'Prepare for release.'

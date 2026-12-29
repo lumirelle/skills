@@ -11,9 +11,9 @@ PLEASE STRICTLY FOLLOW THE BEST PRACTICES FOR SKILL: https://platform.claude.com
 
 ## Tooling
 
-Managed with [mise](https://mise.jdx.dev/) and [nub](https://nubjs.com/). Run commands through mise:
+Managed with [mise](https://mise.jdx.dev/) and [aube](https://aube.sh/). Run commands through mise:
 
-- `mise install` — provision tools (Node, nub, hk, pkl) and project dependencies
+- `mise install` — provision tools (Node, aube, hk, pkl); `mise deps` installs project dependencies
 - `mise run start <command>` — run the skills CLI in `scripts/cli.ts` (`init`, `sync`, `check`, `cleanup`)
 - `mise run check` / `mise run fix` — lint / auto-fix via hk
 

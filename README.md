@@ -125,7 +125,7 @@ You might hear people say "AGENTS.md outperforms skills". I think that's true �
 Fork this project to create your own customized skill collection.
 
 1. Fork or clone this repository
-2. Install [mise](https://mise.jdx.dev/), then run `mise install` to provision Node, nub, hk, and the project's dependencies
+2. Install [mise](https://mise.jdx.dev/), then run `mise install` and `mise deps` to provision Node, aube, hk, and the project's dependencies
 3. Update `meta.ts` with your own projects and skill sources
 4. Run `mise run start cleanup -y` to remove the existing submodules and skills
 5. Run `mise run start init -y` to clone the submodules
@@ -138,7 +138,7 @@ See [AGENTS.md](AGENTS.md) for detailed generation guidelines.
 
 ## Thanks
 
-This project is forked from and inspired by [antfu/skills](https://github.com/antfu/skills) by [Anthony Fu](https://github.com/antfu). The skills layout, the `meta.ts` config shape, and the original `scripts/cli.ts` come from there. On top of that, this fork layers Lumirelle's own opinionated customizations — mise + nub + hk tooling, its own skill set, and a few CLI fixes.
+This project is forked from and inspired by [antfu/skills](https://github.com/antfu/skills) by [Anthony Fu](https://github.com/antfu). The skills layout, the `meta.ts` config shape, and the original `scripts/cli.ts` come from there. On top of that, this fork layers Lumirelle's own opinionated customizations — mise + aube + hk tooling, its own skill set, and a few CLI fixes.
 
 Thanks also to the upstream projects whose skills are vendored in this collection; see [`meta.ts`](meta.ts) for the full list.
 

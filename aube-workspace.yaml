@@ -1,0 +1,3 @@
+minimumReleaseAgeExclude:
+  - '@lumirelle/code-style'
+  - '@vue/content-mapper'

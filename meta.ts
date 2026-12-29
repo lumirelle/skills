@@ -85,8 +85,6 @@ export const vendors: Record<string, VendorSkillMeta> = {
  * Hand-written skills with Lumirelle's preferences/tastes/recommendations
  */
 export const manual = [
-  // -- DISABLE MODEL INVOCATION --
-  'maintaining/justbump',
   // -- MODEL INVOCATION --
   'toolchain/mise',
 ]

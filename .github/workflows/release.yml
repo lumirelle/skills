@@ -4,16 +4,24 @@ on:
   push:
     tags: ['v*']
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions: {}
 
 jobs:
   ci:
+    name: verify
     uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
 
   release:
+    name: publish
     if: github.repository == 'lumirelle/skills'
     needs: [ci]
-    uses: lumirelle/workflows/.github/workflows/release.yml@v12
+    uses: lumirelle/workflows/.github/workflows/release.yml@v13
     permissions:
       contents: write
       id-token: write

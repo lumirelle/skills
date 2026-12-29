@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   upgrade:
-    uses: lumirelle/workflows/.github/workflows/upgrade.yml@v12
+    if: github.repository == 'lumirelle/skills'
+    uses: lumirelle/workflows/.github/workflows/upgrade.yml@v13
     with:
       groups: ${{ inputs.groups || '' }}

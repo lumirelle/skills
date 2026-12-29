@@ -1,0 +1,20 @@
+name: Release Commit
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  ci:
+    name: verify
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read

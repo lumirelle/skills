@@ -17,10 +17,21 @@ jobs:
     permissions:
       contents: read
 
+  coverage:
+    name: report
+    uses: ./.github/workflows/coverage.yml
+    permissions:
+      contents: read
+      id-token: write
+
   release:
     name: publish
-    if: github.repository == 'lumirelle/skills'
-    needs: [ci]
+    if: >-
+      !cancelled() &&
+      github.repository == 'lumirelle/skills' &&
+      needs.ci.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.coverage.result)
+    needs: [ci, coverage]
     uses: lumirelle/workflows/.github/workflows/release.yml@v13
     permissions:
       contents: write

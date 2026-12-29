@@ -18,3 +18,23 @@ jobs:
     uses: ./.github/workflows/ci.yml
     permissions:
       contents: read
+
+  coverage:
+    name: report
+    uses: ./.github/workflows/coverage.yml
+    permissions:
+      contents: read
+      id-token: write
+
+  release-commit:
+    name: publish
+    if: >-
+      github.repository == 'lumirelle/skills' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      !startsWith(github.event.head_commit.message, 'chore: release ')
+    uses: lumirelle/workflows/.github/workflows/release-commit.yml@v13
+    with:
+      cache-preset: aube
+      build: ''
+      publish: ''

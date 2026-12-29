@@ -1,0 +1,23 @@
+name: Upgrade
+
+on:
+  workflow_dispatch:
+    inputs:
+      groups:
+        description: Comma-separated mise upgrade groups. Leave empty to run all groups.
+        type: string
+        required: false
+  schedule:
+    - cron: '17 6 * * 1'
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  upgrade:
+    uses: lumirelle/workflows/.github/workflows/upgrade.yml@v12
+    with:
+      groups: ${{ inputs.groups || '' }}

@@ -277,8 +277,7 @@ When generating skills (Type 1 only):
 
 ## Commit Conventions
 
-Skills are this project's source code. Classify a commit by the change it makes to the
-skill catalog, not by which files it touches:
+Skills are this project's source code. Classify a commit by the change it makes to the skill catalog, not by which files it touches:
 
 | Change                                                                  | Type            |
 | ----------------------------------------------------------------------- | --------------- |
@@ -289,13 +288,10 @@ skill catalog, not by which files it touches:
 
 Two consequences worth stating:
 
-- A vendor sync that only bumps the SHA in `SYNC.md` is `chore`; if the skill's content
-  changed, it is `feat`.
-- Moving a skill between categories is `refactor` even though `meta.ts` and `README.md`
-  change, because the installed skill and its behavior stay the same.
+- A vendor sync that only bumps the SHA in `SYNC.md` is `chore`; if the skill's content changed, it is `feat`.
+- Moving a skill between categories is `refactor` even though `meta.ts` and `README.md` change, because the installed skill and its behavior stay the same.
 
-Mark a deletion as a breaking change with `!` in the subject (for example
-`feat!: remove <skill>`) and a `BREAKING CHANGE:` footer naming what integrators must drop.
+Mark a deletion as a breaking change with `!` in the subject (for example `feat!: remove <skill>`) and a `BREAKING CHANGE:` footer naming what integrators must drop.
 
 ## Supported Projects
 
